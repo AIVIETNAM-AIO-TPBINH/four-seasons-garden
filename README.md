@@ -1,5 +1,11 @@
 # 🌱 Vườn Bốn Mùa — Four Seasons Garden
 
+[![Make.Fun — Make the best gardening game](https://make.fun/badge/best-gardening-game-20261201-2200.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200)
+[![Rank](https://make.fun/badge/best-gardening-game-20261201-2200/AIVIETNAM-AIO-TPBINH/four-seasons-garden/rank.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200)
+[![Reward](https://make.fun/badge/best-gardening-game-20261201-2200/AIVIETNAM-AIO-TPBINH/four-seasons-garden/reward.svg)](https://make.fun/bounty/best-gardening-game-20261201-2200)
+
+[Make the best gardening game on Make.Fun](https://make.fun/bounty/best-gardening-game-20261201-2200)
+
 **Tiếng Việt | English below**
 
 Một game làm vườn hoàn chỉnh, đồ họa SVG sắc nét, hiệu ứng 4 mùa sống động, chơi ngay trên trình duyệt — không cần cài đặt, không cần mạng, không cần tài khoản.
