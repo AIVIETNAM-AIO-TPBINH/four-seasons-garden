@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vườn Bốn Mùa — Four Seasons Garden</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#2e7d32;--green-dark:#1b5e20;--green-soft:#e8f5e9;
+  --gold:#f9a825;--gold-dark:#e65100;--brown:#6d4c41;--wood:#8d6e63;
+  --card:#ffffff;--ink:#1b2a1b;--muted:#5c6b5c;--border:#c8e6c9;
+  --shadow:0 6px 20px rgba(27,42,27,.09);
+}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:linear-gradient(180deg,#bce6ff 0%,#e7f7ea 52%,#c5e6c7 100%);
+  color:var(--ink);
+  transition:background 1.2s ease;
+  overflow-x:hidden;
+}
+body.season-summer{background:linear-gradient(180deg,#ffe082 0%,#fff8d6 45%,#cbe8c2 100%)}
+body.season-autumn{background:linear-gradient(180deg,#ffcc80 0%,#ffe5c2 48%,#d7ccc8 100%)}
+body.season-winter{background:linear-gradient(180deg,#b3d9ff 0%,#e6f3ff 54%,#e8eef2 100%)}
+
+#fxCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#night{position:fixed;inset:0;background:radial-gradient(circle at 50% 25%,rgba(28,45,94,.25),rgba(10,18,48,.75));opacity:0;pointer-events:none;z-index:4;transition:opacity 1.2s ease}
+
+header{
+  position:sticky;top:0;z-index:25;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(8px);
+  border-bottom:3px solid var(--green);
+  padding:8px 12px;
+  box-shadow:0 2px 12px rgba(0,0,0,.06);
+}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;max-width:1160px;margin:0 auto}
+.brand h1{font-size:20px;margin:0;line-height:1.15;display:flex;align-items:center;gap:6px}
+.brand small{display:block;font-size:11.5px;color:#558b2f;font-weight:600;margin-top:1px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{
+  background:#e8f5e9;border:2px solid #a5d6a7;border-radius:999px;
+  padding:5px 10px;font-weight:700;font-size:13px;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.pill.gold{background:#fff8e1;border-color:#ffd54f;color:#5d4037}
+.pill.xp{background:#e3f2fd;border-color:#90caf9;color:#0d47a1}
+.xpbar{width:88px;height:9px;background:rgba(0,0,0,.12);border-radius:99px;overflow:hidden;display:inline-block;vertical-align:middle}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#42a5f5,#1e88e5);transition:width .25s ease}
+.hdrActions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+
+.btn{
+  border:2px solid var(--green);background:#fff;color:var(--green);
+  border-radius:11px;padding:8px 11px;font-weight:800;cursor:pointer;
+  font-size:13px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  transition:transform .08s,background .15s,border-color .15s;
+}
+.btn:hover:not(:disabled){background:#e8f5e9}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.primary{background:var(--green);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--green-dark)}
+.btn.gold{background:#ffca28;border-color:#f57f17;color:#3e2700}
+.btn.gold.active{background:#f57f17;color:#fff;box-shadow:0 0 0 2px #ffe082}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{padding:5px 9px;min-height:34px;font-size:12.5px}
+
+main{position:relative;z-index:10;max-width:1160px;margin:0 auto;padding:12px;display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:920px){main{grid-template-columns:1.58fr 1fr;align-items:start}}
+
+.card{
+  background:rgba(255,255,255,.95);
+  border:2px solid var(--border);border-radius:18px;padding:13px;
+  box-shadow:var(--shadow);
+}
+.card h2{margin:0 0 8px;font-size:16.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card h3{margin:12px 0 6px;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:12.5px;line-height:1.45}
+
+#weatherBar{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+  font-weight:700;font-size:13.5px;
+  background:#f4fbf4;border:1.5px solid #d7eed8;border-radius:12px;padding:7px 10px;
+}
+#gardenBadges{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.gBadge{
+  font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;
+  background:#f1f8e9;border:1.5px solid #aed581;color:#33691e;
+}
+.gBadge.off{opacity:.45;background:#f5f5f5;border-color:#ddd;color:#666}
+
+#chest{
+  display:none;margin-top:8px;padding:9px 12px;border-radius:12px;
+  background:linear-gradient(90deg,#fff8e1,#ffe082,#fff8e1);
+  border:2px solid #ffb300;color:#4e342e;font-weight:800;font-size:14px;
+  text-align:center;cursor:pointer;
+}
+#chest.show{display:block;animation:glow 1s infinite alternate}
+
+#gardenWrap{
+  position:relative;margin-top:10px;padding:10px;border-radius:16px;
+  background:linear-gradient(180deg,#8d6e63,#6d4c41);
+  border:3px solid #5d4037;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.12);
+}
+#garden{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:7px;
+  touch-action:none;user-select:none;
+}
+#fxOverlay{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:30}
+
+.plot{
+  appearance:none;font:inherit;color:inherit;
+  aspect-ratio:1/1.08;border:2.5px solid #795548;border-radius:11px;
+  background:linear-gradient(180deg,#a17d6e,#846051);
+  cursor:pointer;position:relative;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:3px;
+  overflow:hidden;min-width:0;transition:transform .12s ease,border-color .2s,box-shadow .2s,background .25s;
+}
+.plot:hover{transform:translateY(-1px) scale(1.02);border-color:#d7ccc8}
+.plot.watered{
+  background:linear-gradient(180deg,#6d4c41,#4e342e);
+  box-shadow:inset 0 0 0 2.5px #4fc3f7;
+}
+.plot.dry{box-shadow:inset 0 0 0 2.5px #ffb74d}
+.plot.ready{
+  animation:glow 1s infinite alternate;
+  border-color:#ffd54f;
+  background:linear-gradient(180deg,#8d6e63,#6d4c41);
+}
+.plot.golden{box-shadow:0 0 14px rgba(255,213,79,.75),inset 0 0 0 2.5px #ffd54f}
+.plot.withered{filter:grayscale(.75);opacity:.88;border-color:#9e9e9e;background:#6d6460}
+.plot.spray{animation:sprayFlash .65s ease}
+@keyframes sprayFlash{0%{box-shadow:inset 0 0 0 4px #81d4fa,0 0 12px #4fc3f7}100%{}}
+@keyframes glow{from{box-shadow:0 0 4px #ffeb3b}to{box-shadow:0 0 18px #ffca28}}
+
+.plotSvg{width:68%;height:56%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.plotSvg svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2))}
+.plot.ready .plotSvg svg{animation:bob 1.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+
+.plot .stage{
+  font-size:10.5px;font-weight:800;background:rgba(255,255,255,.92);color:#263238;
+  border-radius:99px;padding:1px 6px;margin-top:2px;line-height:1.25;max-width:96%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+}
+.plot .stage.goldTag{background:linear-gradient(90deg,#fff8e1,#ffe082);color:#6d4c00;border:1px solid #ffb300}
+.plot .stage.deadTag{background:#eceff1;color:#455a64}
+.plot .prog{width:88%;height:6px;background:rgba(0,0,0,.28);border-radius:99px;overflow:hidden;margin-top:3px;pointer-events:none}
+.plot .prog i{display:block;height:100%;background:linear-gradient(90deg,#9ccc65,#558b2f);transition:width .25s linear}
+.plot .moistBar{position:absolute;left:4px;right:4px;bottom:2px;height:3.5px;background:rgba(0,0,0,.25);border-radius:99px;overflow:hidden;pointer-events:none}
+.plot .moistBar i{display:block;height:100%;background:#29b6f6;transition:width .25s linear}
+.plot .waterIcon{position:absolute;top:2px;right:3px;font-size:12px;pointer-events:none}
+.plot .solarBadge{position:absolute;top:2px;left:3px;font-size:11px;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.plot .fertBadge{position:absolute;bottom:7px;right:3px;font-size:11px;pointer-events:none}
+.plot .pestOverlay{position:absolute;top:2px;left:3px;right:3px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;pointer-events:none}
+.plot .pestBug{font-size:18px;line-height:1;animation:shake .42s infinite;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.plot .pestBar{width:62%;height:4px;background:rgba(0,0,0,.45);border-radius:99px;overflow:hidden}
+.plot .pestBar i{display:block;height:100%;background:#ff9800;transition:width .25s linear}
+.plot .pestBar.urgent i{background:#ef5350}
+@keyframes shake{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+
+.statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:10px}
+.statGrid div{background:#f1f8e9;border:1.5px solid #dcedc8;border-radius:12px;padding:7px 4px;font-size:12px;color:#33691e}
+.statGrid b{font-size:17px;display:block;color:#1b5e20}
+
+.seedHeaderActions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#seeds{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+@media(min-width:620px){#seeds{grid-template-columns:repeat(6,1fr)}}
+.seed{
+  border:2.5px solid #c8e6c9;border-radius:12px;padding:7px 4px;text-align:center;
+  cursor:pointer;background:#f4fbf4;min-height:94px;position:relative;
+  transition:transform .1s,border-color .15s,background .15s;
+}
+.seed:hover{transform:translateY(-1px)}
+.seed.sel{border-color:#f9a825;background:#fff8e1;box-shadow:0 0 0 2px #ffe082}
+.seed.locked{opacity:.58;background:#f1f1f1;border-color:#ddd}
+.seed .e{width:34px;height:34px;margin:0 auto 2px;display:flex;align-items:center;justify-content:center}
+.seed b{font-size:12.5px;display:block;line-height:1.2}
+.seed span{font-size:10.5px;color:#555;display:block;line-height:1.3;margin-top:2px}
+.seed .sBonus{color:#e65100;font-weight:800}
+
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tool.active{background:var(--green);color:#fff;border-color:var(--green-dark);box-shadow:0 2px 8px rgba(46,125,50,.28)}
+
+.shopItem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #edf3ed}
+.shopItem:last-child{border-bottom:0}
+.shopItem b{font-size:13.5px;display:block}
+.shopItem p{margin:2px 0 0;font-size:12px;color:#5c6b5c;line-height:1.35}
+
+.quest{border:2px solid #ffe082;background:#fffde7;border-radius:11px;padding:8px 9px;margin:6px 0;font-size:12.5px}
+.quest.done{border-color:#81c784;background:#e8f5e9}
+.qbar{height:7px;background:rgba(0,0,0,.09);border-radius:99px;overflow:hidden;margin-top:5px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb300,#fb8c00);transition:width .25s ease}
+
+.achList{display:flex;flex-wrap:wrap;gap:6px}
+.achChip{
+  font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:999px;
+  background:#fff8e1;border:1.5px solid #ffd54f;color:#5d4037;
+}
+.achChip.locked{background:#f5f5f5;border-color:#e0e0e0;color:#888;opacity:.65}
+
+.almanacGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.almItem{
+  border:2px solid #ffe082;background:#fffde7;border-radius:10px;padding:6px 4px;
+  text-align:center;font-size:11px;font-weight:700;color:#5d4037;
+}
+.almItem.locked{border-color:#e0e0e0;background:#f7f7f7;color:#888;filter:grayscale(1);opacity:.6}
+.almItem .almIcon{width:28px;height:28px;margin:0 auto 2px}
+
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:55;
+  display:flex;flex-direction:column;gap:6px;align-items:center;width:min(92vw,520px);pointer-events:none;
+}
+.toastMsg{
+  background:rgba(33,44,49,.94);color:#fff;padding:9px 14px;border-radius:999px;
+  font-weight:700;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.28);animation:pop .25s ease;
+  text-align:center;
+}
+@keyframes pop{from{transform:translateY(6px) scale(.92);opacity:0}}
+
+.float{
+  position:absolute;pointer-events:none;font-weight:900;font-size:15px;color:#f57f17;
+  animation:rise 1.05s cubic-bezier(.2,.8,.2,1) forwards;z-index:35;
+  text-shadow:0 1.5px 0 #fff,0 -1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff;
+  transform:translate(-50%,-50%);white-space:nowrap;
+}
+@keyframes rise{0%{opacity:1;transform:translate(-50%,-40%) scale(.9)}25%{opacity:1;transform:translate(-50%,-95%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-210%) scale(1)}}
+.particle{
+  position:absolute;pointer-events:none;font-size:16px;z-index:34;
+  animation:burst .9s ease-out forwards;transform:translate(-50%,-50%);
+}
+@keyframes burst{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.7)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,-34px))) scale(1.15)}
+}
+
+#overlay{
+  position:fixed;inset:0;background:rgba(15,24,18,.58);z-index:60;
+  display:none;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(2px);
+}
+#overlay .box{
+  background:#fff;border-radius:18px;max-width:560px;width:100%;padding:20px;
+  max-height:88vh;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,.28);border:2px solid #c8e6c9;
+}
+#overlay h2{margin-top:0;font-size:19px}
+.kbd{background:#eee;border:1px solid #ccc;border-bottom-width:3px;border-radius:6px;padding:1px 6px;font-family:monospace;font-weight:700;font-size:12px}
+
+footer{position:relative;z-index:10;max-width:1160px;margin:0 auto;padding:8px 14px 24px;color:#2e5c1e;font-size:12.5px;text-align:center}
+
+@media(max-width:520px){
+  header{padding:6px 8px}
+  .top{gap:5px}
+  .brand h1{font-size:16px}
+  .brand small{font-size:10.5px}
+  .pill{padding:3px 8px;font-size:11.5px}
+  .xpbar{width:56px;height:7px}
+  .btn.small{padding:4px 7px;min-height:31px;font-size:11.5px}
+  main{padding:8px;gap:9px}
+  .card{padding:10px;border-radius:14px}
+  #gardenWrap{padding:7px}
+  #garden{grid-template-columns:repeat(4,1fr);gap:6px}
+  .plot .stage{font-size:9.5px;padding:1px 4px}
+  .statGrid b{font-size:15px}
+  .seed{min-height:86px}
+}
+</style>
+</head>
+<body class="season-spring">
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+<div id="night"></div>
+
+<header>
+  <div class="top">
+    <div class="brand">
+      <h1>🌱 Vườn Bốn Mùa <small id="subtitleTxt">Four Seasons Garden • Make.Fun</small></h1>
+    </div>
+    <div class="pills">
+      <span class="pill" id="seasonPill">🌸 Xuân • Năm 1 • 1/12</span>
+      <span class="pill gold" id="coinPill">🪙 80</span>
+      <span class="pill xp">⭐ <span id="lvlLbl">Lv</span> <span id="lvl">1</span> <span class="xpbar"><i id="xpFill" style="width:0%"></i></span> <span id="xpTxt">0/100</span></span>
+    </div>
+    <div class="hdrActions">
+      <button class="btn small" id="langBtn" title="Language">🇻🇳 VI</button>
+      <button class="btn small" id="soundBtn">🔊 SFX</button>
+      <button class="btn small" id="musicBtn">🎵 Nhạc</button>
+      <button class="btn small" id="pauseBtn">⏸</button>
+      <button class="btn small" id="helpBtn">❓</button>
+      <button class="btn small" id="restartBtn">↺</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <div id="weatherBar">
+        <span id="weather">☀️ Nắng đẹp</span>
+        <span id="dayInfo">Năm 1 • Ngày 1/12</span>
+        <span id="combo" style="color:#e65100">🔥 Combo x0</span>
+        <span style="margin-left:auto" class="muted" id="clock">⏱ 75s</span>
+      </div>
+      <div id="gardenBadges">
+        <span class="gBadge off" id="sprinklerBadge">🚿 Vòi sen: Chưa có</span>
+        <span class="gBadge off" id="scarecrowBadge">🧑‍🌾 Bù nhìn: Chưa có</span>
+        <span class="gBadge" id="canBadge">💧 Bình tưới Lv 1 (1 ô)</span>
+      </div>
+      <div id="chest" role="button" tabindex="0">🎁 Rương bí ẩn xuất hiện! Bấm để mở</div>
+      <div id="gardenWrap">
+        <div id="garden" aria-label="Garden 24 plots"></div>
+        <div id="fxOverlay"></div>
+      </div>
+      <p class="muted" id="gardenTip" style="margin:8px 0 0">💡 Chế độ Thông minh: bấm hoặc kéo tay qua các ô để gieo, tưới, diệt sâu, thu hoạch!</p>
+      <div class="statGrid">
+        <div><b id="stHarvest">0</b><span id="stHarvestLbl">Thu hoạch</span></div>
+        <div><b id="stPlant">0</b><span id="stPlantLbl">Đã gieo</span></div>
+        <div><b id="stBest">0</b><span id="stBestLbl">Combo cao nhất</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>
+        <span id="seedsTitle">🌾 Chọn hạt giống</span>
+        <span class="seedHeaderActions">
+          <button class="btn small gold" id="goldenToggleBtn">✨ Hạt Vàng: Tắt (0)</button>
+        </span>
+      </h2>
+      <div id="seeds"></div>
+      <h3>
+        <span id="toolsTitle">🧰 Công cụ</span>
+        <span class="muted" id="keysHint">1–6 • Space: tưới • H: thu hết • P: dừng</span>
+      </h3>
+      <div class="tools" id="tools">
+        <button class="btn small tool active" data-tool="smart">🪄 Thông minh</button>
+        <button class="btn small tool" data-tool="plant">🌱 Gieo hạt</button>
+        <button class="btn small tool" data-tool="water">💧 Tưới nước</button>
+        <button class="btn small tool" data-tool="fert">✨ Bón phân</button>
+        <button class="btn small tool" data-tool="harvest">🧺 Thu hoạch</button>
+        <button class="btn small tool" data-tool="shovel">🪓 Xẻng</button>
+      </div>
+      <p class="muted" id="toolHint" style="margin:8px 0 0"></p>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h2 id="shopTitle">🛒 Cửa hàng</h2>
+      <div id="shop"></div>
+      <p class="muted" id="shopNote" style="margin:8px 0 0"></p>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2 id="questsTitle">🎯 Nhiệm vụ</h2>
+      <div id="quests"></div>
+      <h3 id="almanacTitle">✨ Bộ sưu tập Hạt Vàng (0/6)</h3>
+      <div class="almanacGrid" id="almanac"></div>
+      <h3 id="achTitle">🏆 Thành tựu (0/10)</h3>
+      <div class="achList" id="ach"></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2 id="guideTitle">📖 Mẹo & Mùa vụ</h2>
+      <div class="muted" id="guideBody"></div>
+    </div>
+  </aside>
+</main>
+
+<footer id="footerTxt">🌱 Vườn Bốn Mùa — Four Seasons Garden • HTML/CSS/JS thuần, offline, lưu tự động (localStorage).</footer>
+<div id="toast"></div>
+<div id="overlay"><div class="box" id="overlayBox"></div></div>
+
+<script>
+"use strict";
+/* Vườn Bốn Mùa — Four Seasons Garden | self-contained, 0 external URLs */
+const SAVE_KEY = "vuonBonMuaSaveV1";
+const DAY_LEN = 75;
+const COLS = 6, ROWS = 4, PLOTS = COLS * ROWS;
+
+const CROPS = {
+  carrot:     { cost: 5,  sell: 13, time: 18, xp: 10, lv: 1 },
+  tomato:     { cost: 8,  sell: 22, time: 28, xp: 16, lv: 1 },
+  strawberry: { cost: 12, sell: 34, time: 38, xp: 24, lv: 2 },
+  sunflower:  { cost: 15, sell: 40, time: 34, xp: 26, lv: 3 },
+  pumpkin:    { cost: 22, sell: 66, time: 52, xp: 42, lv: 4 },
+  lavender:   { cost: 26, sell: 78, time: 46, xp: 48, lv: 5 }
+};
+const CROP_KEYS = Object.keys(CROPS);
+
+const SEASONS = [
+  { key: "spring", icon: "🌸", cls: "season-spring", bonus: "strawberry" },
+  { key: "summer", icon: "☀️", cls: "season-summer", bonus: "tomato" },
+  { key: "autumn", icon: "🍂", cls: "season-autumn", bonus: "pumpkin" },
+  { key: "winter", icon: "❄️", cls: "season-winter", bonus: "lavender" }
+];
+
+const WEATHERS = [
+  { key: "sunny",  icon: "☀️", mult: 1.00, rain: false },
+  { key: "rain",   icon: "🌧️", mult: 1.12, rain: true  },
+  { key: "cloudy", icon: "☁️", mult: 0.95, rain: false },
+  { key: "breeze", icon: "🌤️", mult: 1.06, rain: false }
+];
+
+const ACH_LIST = [
+  { id: "first",   icon: "🌱" },
+  { id: "ten",     icon: "🧺" },
+  { id: "fifty",   icon: "👑" },
+  { id: "combo5",  icon: "🔥" },
+  { id: "rich",    icon: "💰" },
+  { id: "gold",    icon: "✨" },
+  { id: "lv3",     icon: "🌻" },
+  { id: "lv5",     icon: "🪻" },
+  { id: "year1",   icon: "🎆" },
+  { id: "almanac", icon: "📖" }
+];
+
+const I18N = {
+  vi: {
+    subtitle: "Four Seasons Garden • Chơi ngay không cần mạng",
+    langBtn: "🇻🇳 VI",
+    soundOn: "🔊 SFX", soundOff: "🔇 SFX",
+    musicOn: "🎵 Nhạc", musicOff: "🎵 Tắt",
+    pause: "⏸ Dừng", resume: "▶️ Tiếp",
+    helpBtn: "❓", restartBtn: "↺",
+    coinsUnit: "xu",
+    seasons: { spring: "Xuân", summer: "Hè", autumn: "Thu", winter: "Đông" },
+    weathers: { sunny: "Nắng đẹp", rain: "Mưa — tự tưới!", cloudy: "Nhiều mây", breeze: "Nắng nhẹ" },
+    crops: {
+      carrot: "Cà rốt", tomato: "Cà chua", strawberry: "Dâu tây",
+      sunflower: "Hướng dương", pumpkin: "Bí ngô", lavender: "Oải hương"
+    },
+    seasonPill: (s, y, dy) => `${s.icon} ${I18N.vi.seasons[s.key]} • Năm ${y} (${dy}/12)`,
+    dayInfo: (y, dy, sName, cropName) => `Năm ${y} • Ngày ${dy}/12 • Mùa ${sName} (${cropName} +30%)`,
+    combo: (c) => `🔥 Combo x${c}`,
+    clock: (sec) => `⏱ ${sec}s`,
+    sprinklerOn: "🚿 Vòi sen: Tự tưới 10s", sprinklerOff: "🚿 Vòi sen: Chưa có",
+    scarecrowOn: "🧑‍🌾 Bù nhìn: -65% sâu cỏ", scarecrowOff: "🧑‍🌾 Bù nhìn: Chưa có",
+    canBadge: (lv) => `💧 Bình Lv ${lv} (${lv===1?"1 ô":lv===2?"chữ +":"3×3"})`,
+    chestMsg: "🎁 Rương bí ẩn xuất hiện! Bấm để mở",
+    gardenTip: "💡 Chế độ Thông minh: bấm hoặc giữ kéo qua các ô để gieo, tưới, bắt sâu, thu hoạch!",
+    stHarvest: "Thu hoạch", stPlant: "Đã gieo", stBest: "Combo đỉnh",
+    seedsTitle: "🌾 Chọn hạt giống",
+    goldenToggle: (on, n) => `✨ Hạt Vàng: ${on?"Bật":"Tắt"} (${n})`,
+    toolsTitle: "🧰 Công cụ",
+    keysHint: "1–6 • Space: tưới khô nhất • H: thu hết • P: dừng",
+    toolNames: { smart: "🪄 Thông minh", plant: "🌱 Gieo hạt", water: "💧 Tưới nước", fert: "✨ Bón phân", harvest: "🧺 Thu hoạch", shovel: "🪓 Xẻng" },
+    toolHints: {
+      smart: "Thông minh: tự động bắt sâu, dọn héo, tưới cây khô, thu cây chín hoặc gieo ô trống.",
+      plant: "Gieo hạt: bấm hoặc kéo qua ô trống để gieo hạt đã chọn.",
+      water: (lv) => `Tưới nước (Lv ${lv}): tưới ${lv===1?"1 ô":lv===2?"5 ô chữ +":"9 ô vùng 3×3"}.`,
+      fert: (n) => `Bón phân: cây lớn x2 trong 1 vụ (còn ${n} gói).`,
+      harvest: "Thu hoạch: bấm hoặc kéo qua các cây đã chín (phát sáng vàng).",
+      shovel: "Xẻng: dọn cây héo, cỏ dại hoặc nhổ bỏ cây đang trồng."
+    },
+    seedLocked: (lv) => `🔒 Cấp ${lv}`,
+    seedStats: (c) => `${c.cost} xu → ${c.sell} xu`,
+    seedMeta: (c) => `${c.time}s • +${c.xp} XP`,
+    seedAuraTag: "☀️ +15% ô kề",
+    seedColdTag: "❄️ Chịu lạnh",
+    seedSeasonTag: "⭐ Theo mùa",
+    stageSeed: "Mầm", stageSprout: "Non", stageBud: "Nụ", stageGold: "✨ VÀNG", stageDead: "Héo — Xẻng", stageWeed: "Cỏ dại",
+    shopTitle: "🛒 Cửa hàng",
+    shopNote: "Hướng dương tăng +15% tốc độ cho 4 ô kề. Oải hương miễn nhiễm lạnh mùa Đông.",
+    shopItems: {
+      fertName: "✨ Phân bón", fertDesc: (n) => `Còn ${n} gói — cây lớn nhanh x2 trong 1 vụ`, fertBtn: "Mua 1 gói",
+      canName: (lv) => `💧 Bình tưới Lv ${lv}`,
+      canDesc: (lv) => lv===1?"Nâng Lv 2: tưới 5 ô chữ +":lv===2?"Nâng Lv 3: tưới 3×3 & giảm bay hơi 20%":"Đã tối đa: tưới 3×3 & giữ ẩm lâu",
+      canBtn: (lv) => lv>=3?"Đã tối đa":"Nâng cấp",
+      sprinklerName: "🚿 Vòi sen tự động", sprinklerDesc: (has) => has?"Đã lắp — tự tưới toàn vườn mỗi 10 giây":"Tự động tưới mọi cây mỗi 10 giây",
+      scarecrowName: "🧑‍🌾 Bù nhìn", scarecrowDesc: (has) => has?"Đang bảo vệ — giảm 65% sâu bọ & cỏ dại":"Giảm 65% tỉ lệ sâu bọ & cỏ dại",
+      goldenName: "✨ Hạt Vàng", goldenDesc: (n) => `Còn ${n} hạt — bật nút Hạt Vàng để chắc chắn ra cây Vàng (x5 giá bán!)`, goldenBtn: "Mua 1 hạt",
+      ownedBtn: "Đã có", buyBtn: "Mua"
+    },
+    questsTitle: "🎯 Nhiệm vụ",
+    questReward: (r) => `thưởng ${r} xu`,
+    questTxt: {
+      harvest: (n, crop) => `Thu hoạch ${n} ${crop}`,
+      earn: (n) => `Kiếm thêm ${n} xu`,
+      plant: (n) => `Gieo ${n} cây`,
+      harvestAny: (n) => `Thu hoạch ${n} cây bất kỳ`,
+      level: (n) => `Đạt cấp ${n}`
+    },
+    almanacTitle: (have) => `✨ Bộ sưu tập Hạt Vàng (${have}/6)`,
+    achTitle: (have, total) => `🏆 Thành tựu (${have}/${total})`,
+    achNames: {
+      first: "Vụ đầu tiên", ten: "10 vụ thu hoạch", fifty: "Nghệ nhân làm vườn (50 vụ)",
+      combo5: "Chuỗi Combo x5", rich: "1.000 xu trong tay", gold: "Hái cây Vàng",
+      lv3: "Đạt cấp 3", lv5: "Đạt cấp 5", year1: "Trọn 1 năm 4 mùa", almanac: "Đủ bộ sưu tập Vàng"
+    },
+    guideTitle: "📖 Mẹo & Mùa vụ",
+    guideHtml: `1️⃣ <b>Tưới nước:</b> Cây chỉ lớn khi còn ẩm (trừ khi trời 🌧️ mưa tự tưới).<br>2️⃣ <b>Sâu bọ 🐛:</b> Bấm bắt trong 20 giây để nhận +3 xu, nếu không cây sẽ héo!<br>3️⃣ <b>Hợp lực:</b> Đặt 🌻 Hướng dương cạnh cây khác để tăng +15% tốc độ lớn.<br>4️⃣ <b>Bốn mùa:</b> 🌸 Xuân: Dâu +30% • ☀️ Hè: Cà chua +30% • 🍂 Thu: Bí ngô +30% • ❄️ Đông: chậm 25% (trừ 🪻 Oải hương +30%).`,
+    footer: "🌱 Vườn Bốn Mùa — Four Seasons Garden • HTML/CSS/JS thuần, offline 100%, tự động lưu (localStorage).",
+    toasts: {
+      paused: "⏸ Đang tạm dừng — bấm Tiếp để chơi.",
+      pauseOn: "⏸ Đã tạm dừng",
+      pauseOff: "▶️ Tiếp tục làm vườn!",
+      catchPest: "🐛 Đã bắt sâu! +3 xu",
+      pullWeed: "🌿 Đã nhổ cỏ! +2 xu",
+      needWaterCrop: "💧 Ô này chưa có cây để tưới.",
+      watered: "💧 Đã tưới mát vườn!",
+      fertEmpty: "✨ Hết phân bón — hãy mua ở Cửa hàng.",
+      fertAlready: "✨ Cây này đã bón phân rồi.",
+      fertApplied: "✨ Đã bón phân — cây lớn x2!",
+      cleared: "🪓 Đã dọn sạch ô đất.",
+      alreadyEmpty: "🪓 Ô này đang trống.",
+      needHarvestCrop: "🧺 Ô này chưa có cây.",
+      witheredBlocked: "🥀 Cây đã héo — hãy dùng Xẻng dọn ô đất.",
+      notReady: (s) => `⏳ Cây chưa chín — còn khoảng ${s} giây.`,
+      pullWeedFirst: "🌿 Có cỏ dại — bấm để nhổ trước nhé!",
+      needLevel: (lv, name) => `🔒 Cần cấp ${lv} để mở ${name}.`,
+      needCoins: (cost, name) => `💰 Cần ${cost} xu để mua hạt ${name}!`,
+      goldenUsed: "✨ Đã gieo Hạt Vàng! Cây Vàng giá trị gấp 5 lần!",
+      goldenLucky: "✨ May mắn! Hạt Vàng tự nhiên xuất hiện!",
+      bought: (name) => `🛒 Đã mua ${name}!`,
+      cantBuy: "💰 Không đủ xu!",
+      maxed: "✅ Đã đạt cấp tối đa!",
+      questDone: (txt, r) => `🎉 Hoàn thành: ${txt} (+${r} xu)!`,
+      levelUp: (lv) => `⭐ Lên cấp ${lv}! Hãy xem hạt giống & cửa hàng mới.`,
+      achUnlock: (name) => `🏆 Thành tựu: ${name}! (+30 xu)`,
+      rainStart: "🌧️ Trời đổ mưa — tự động tưới đầy cả vườn!",
+      newDay: (d, sName, wName) => `📅 Ngày ${d} — Mùa ${sName} • ${wName}`,
+      newSeason: (icon, sName) => `${icon} Đổi mùa: Chào mừng Mùa ${sName}!`,
+      pestSpawn: "🐛 Sâu bọ xuất hiện! Bắt ngay trong 20 giây!",
+      pestWither: "🥀 Một cây đã héo vì sâu bọ! Dùng Xẻng để dọn.",
+      chestCoins: "🎁 Rương bí ẩn: +50 xu!",
+      chestFert: "🎁 Rương bí ẩn: +2 gói phân bón!",
+      chestGold: "🎁 Rương bí ẩn: +1 Hạt Vàng!",
+      bankruptcy: "🌱 Quỹ hỗ trợ nông dân: tặng bạn +15 xu mua hạt mới!",
+      noDryCrop: "💧 Mọi cây đều đang đủ nước.",
+      noReadyCrop: "🧺 Chưa có cây nào chín để thu hoạch.",
+      resetDone: "🌱 Vườn mới đã sẵn sàng!",
+      resetConfirm: "Chơi lại từ đầu? Toàn bộ tiến trình hiện tại sẽ được đặt lại.",
+      goldenNoStock: "✨ Bạn chưa có Hạt Vàng — hãy mua trong Cửa hàng hoặc tìm Rương bí ẩn!",
+      goldenToggleOn: "✨ Đã bật chế độ gieo Hạt Vàng!",
+      goldenToggleOff: "✨ Đã tắt chế độ gieo Hạt Vàng.",
+      harvestBatch: (n, total) => `🧺 Thu hoạch ${n} cây: +${total} xu!`
+    },
+    helpModal: `<h2>🌱 Cách chơi — Vườn Bốn Mùa</h2>
+      <p><b>Mục tiêu:</b> Gieo hạt, tưới nước, bắt sâu, thu hoạch lấy xu, nâng cấp công cụ và mở khóa đủ 6 loại cây Vàng.</p>
+      <p>🪄 <b>Chế độ Thông minh:</b> Bấm hoặc <b>giữ và kéo</b> qua nhiều ô để tự động làm việc phù hợp (bắt sâu → dọn héo → tưới → thu hoạch → gieo).</p>
+      <p>⌨️ <b>Phím tắt:</b> <span class="kbd">1</span>–<span class="kbd">6</span> chọn hạt • <span class="kbd">Space</span> tưới cây khô nhất • <span class="kbd">H</span> thu hoạch tất cả • <span class="kbd">P</span> tạm dừng • <span class="kbd">Esc</span> đóng hộp thoại.</p>
+      <p>☀️ <b>Mẹo nâng cao:</b> Trồng <b>🌻 Hướng dương</b> cạnh cây khác để tặng <b>+15% tốc độ lớn</b> cho 4 ô kề. Mỗi 3 ngày đổi mùa (+30% giá bán & tốc độ cho cây theo mùa).</p>
+      <p>💾 Game tự động lưu trên trình duyệt này (offline 100%).</p>
+      <button class="btn primary" style="width:100%" onclick="closeModal()">Bắt đầu làm vườn! 🌻</button>`,
+    yearModal: (yDone, coins, harvested, almanacCount) => `<h2>🎆 Tổng kết Năm ${yDone}!</h2>
+      <p>Chúc mừng bạn đã đi trọn chu kỳ 4 mùa (Xuân → Hè → Thu → Đông)!</p>
+      <ul>
+        <li>🎁 Thưởng Lễ hội Năm mới: <b>+100 xu</b></li>
+        <li>🪙 Tổng xu hiện có: <b>${coins} xu</b></li>
+        <li>🧺 Tổng vụ đã thu hoạch: <b>${harvested}</b></li>
+        <li>✨ Bộ sưu tập Hạt Vàng: <b>${almanacCount}/6</b></li>
+      </ul>
+      <button class="btn primary" style="width:100%" onclick="closeModal()">Bước sang Năm ${yDone+1}! 🌸</button>`
+  },
+  en: {
+    subtitle: "Four Seasons Garden • 100% Offline Browser Game",
+    langBtn: "🇬🇧 EN",
+    soundOn: "🔊 SFX", soundOff: "🔇 SFX",
+    musicOn: "🎵 Music", musicOff: "🎵 Mute",
+    pause: "⏸ Pause", resume: "▶️ Play",
+    helpBtn: "❓", restartBtn: "↺",
+    coinsUnit: "g",
+    seasons: { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" },
+    weathers: { sunny: "Sunny", rain: "Rain — auto-water!", cloudy: "Cloudy", breeze: "Mild Sun" },
+    crops: {
+      carrot: "Carrot", tomato: "Tomato", strawberry: "Strawberry",
+      sunflower: "Sunflower", pumpkin: "Pumpkin", lavender: "Lavender"
+    },
+    seasonPill: (s, y, dy) => `${s.icon} ${I18N.en.seasons[s.key]} • Yr ${y} (${dy}/12)`,
+    dayInfo: (y, dy, sName, cropName) => `Year ${y} • Day ${dy}/12 • ${sName} (${cropName} +30%)`,
+    combo: (c) => `🔥 Combo x${c}`,
+    clock: (sec) => `⏱ ${sec}s`,
+    sprinklerOn: "🚿 Sprinkler: Auto 10s", sprinklerOff: "🚿 Sprinkler: None",
+    scarecrowOn: "🧑‍🌾 Scarecrow: -65% pests", scarecrowOff: "🧑‍🌾 Scarecrow: None",
+    canBadge: (lv) => `💧 Can Lv ${lv} (${lv===1?"1 tile":lv===2?"+ cross":"3×3"})`,
+    chestMsg: "🎁 Mystery Chest appeared! Click to open",
+    gardenTip: "💡 Smart mode: click or drag across plots to plant, water, catch pests, and harvest!",
+    stHarvest: "Harvested", stPlant: "Planted", stBest: "Best Combo",
+    seedsTitle: "🌾 Select Seeds",
+    goldenToggle: (on, n) => `✨ Golden Seed: ${on?"ON":"OFF"} (${n})`,
+    toolsTitle: "🧰 Tools",
+    keysHint: "1–6 • Space: water driest • H: harvest all • P: pause",
+    toolNames: { smart: "🪄 Smart", plant: "🌱 Plant", water: "💧 Water", fert: "✨ Fertilize", harvest: "🧺 Harvest", shovel: "🪓 Shovel" },
+    toolHints: {
+      smart: "Smart: auto catches pests, clears dead crops, waters dry crops, harvests ripe, or plants.",
+      plant: "Plant: click or drag across empty plots to plant the selected seed.",
+      water: (lv) => `Water (Lv ${lv}): waters ${lv===1?"1 tile":lv===2?"5-tile + cross":"9-tile 3×3 area"}.`,
+      fert: (n) => `Fertilize: 2× growth speed for 1 harvest (${n} left).`,
+      harvest: "Harvest: click or drag across glowing ripe crops.",
+      shovel: "Shovel: clear withered crops, weeds, or dig up a plot."
+    },
+    seedLocked: (lv) => `🔒 Lv ${lv}`,
+    seedStats: (c) => `${c.cost}g → ${c.sell}g`,
+    seedMeta: (c) => `${c.time}s • +${c.xp} XP`,
+    seedAuraTag: "☀️ +15% adj.",
+    seedColdTag: "❄️ Cold-proof",
+    seedSeasonTag: "⭐ In Season",
+    stageSeed: "Seed", stageSprout: "Sprout", stageBud: "Bud", stageGold: "✨ GOLD", stageDead: "Withered", stageWeed: "Weed",
+    shopTitle: "🛒 Garden Shop",
+    shopNote: "Sunflowers boost 4 orthogonal neighbors by +15%. Lavender is immune to Winter slowdown.",
+    shopItems: {
+      fertName: "✨ Fertilizer", fertDesc: (n) => `Owned: ${n} — 2× growth speed for 1 crop`, fertBtn: "Buy 1",
+      canName: (lv) => `💧 Watering Can Lv ${lv}`,
+      canDesc: (lv) => lv===1?"Upgrade Lv 2: waters 5-tile + cross":lv===2?"Upgrade Lv 3: 3×3 area & -20% dry rate":"Maxed: 3×3 area & slower drying",
+      canBtn: (lv) => lv>=3?"Maxed":"Upgrade",
+      sprinklerName: "🚿 Auto Sprinkler", sprinklerDesc: (has) => has?"Active — waters all crops every 10s":"Automatically waters all crops every 10s",
+      scarecrowName: "🧑‍🌾 Scarecrow", scarecrowDesc: (has) => has?"Active — reduces pests & weeds by 65%":"Reduces pest & weed spawns by 65%",
+      goldenName: "✨ Golden Seed", goldenDesc: (n) => `Owned: ${n} — toggle Golden Seed to guarantee a 5× Golden crop!`, goldenBtn: "Buy 1",
+      ownedBtn: "Owned", buyBtn: "Buy"
+    },
+    questsTitle: "🎯 Quests",
+    questReward: (r) => `+${r}g`,
+    questTxt: {
+      harvest: (n, crop) => `Harvest ${n} ${crop}`,
+      earn: (n) => `Earn ${n} coins`,
+      plant: (n) => `Plant ${n} seeds`,
+      harvestAny: (n) => `Harvest ${n} crops`,
+      level: (n) => `Reach Level ${n}`
+    },
+    almanacTitle: (have) => `✨ Golden Almanac (${have}/6)`,
+    achTitle: (have, total) => `🏆 Achievements (${have}/${total})`,
+    achNames: {
+      first: "First Harvest", ten: "10 Harvests", fifty: "Master Gardener (50)",
+      combo5: "5× Harvest Combo", rich: "1,000 Coins in Hand", gold: "Golden Harvest",
+      lv3: "Reach Level 3", lv5: "Reach Level 5", year1: "Full Four-Season Year", almanac: "Golden Almanac Complete"
+    },
+    guideTitle: "📖 Tips & Seasons",
+    guideHtml: `1️⃣ <b>Watering:</b> Crops only grow while watered (🌧️ Rain auto-waters!).<br>2️⃣ <b>Pests 🐛:</b> Click bugs within 20s for +3g, or the crop withers!<br>3️⃣ <b>Synergy:</b> Plant 🌻 Sunflower next to crops for +15% growth speed.<br>4️⃣ <b>Seasons:</b> 🌸 Spring: Strawberry +30% • ☀️ Summer: Tomato +30% • 🍂 Autumn: Pumpkin +30% • ❄️ Winter: -25% speed (🪻 Lavender +30%).`,
+    footer: "🌱 Vườn Bốn Mùa — Four Seasons Garden • Pure HTML/CSS/JS, 100% offline, auto-saved via localStorage.",
+    toasts: {
+      paused: "⏸ Game paused — press Play to continue.",
+      pauseOn: "⏸ Paused",
+      pauseOff: "▶️ Back to the garden!",
+      catchPest: "🐛 Caught pest! +3g",
+      pullWeed: "🌿 Pulled weed! +2g",
+      needWaterCrop: "💧 No crop on this plot to water.",
+      watered: "💧 Watered!",
+      fertEmpty: "✨ Out of fertilizer — buy more in the Shop.",
+      fertAlready: "✨ This crop is already fertilized.",
+      fertApplied: "✨ Fertilized — 2× growth speed!",
+      cleared: "🪓 Plot cleared.",
+      alreadyEmpty: "🪓 Plot is already empty.",
+      needHarvestCrop: "🧺 No crop on this plot.",
+      witheredBlocked: "🥀 Crop withered — clear it with the Shovel.",
+      notReady: (s) => `⏳ Still growing — about ${s}s left.`,
+      pullWeedFirst: "🌿 Weed in the way — pull it first!",
+      needLevel: (lv, name) => `🔒 Reach Level ${lv} to unlock ${name}.`,
+      needCoins: (cost, name) => `💰 Need ${cost}g to plant ${name}!`,
+      goldenUsed: "✨ Planted a Golden Seed! Worth 5× coins!",
+      goldenLucky: "✨ Lucky! A rare Golden Seed sprouted!",
+      bought: (name) => `🛒 Bought ${name}!`,
+      cantBuy: "💰 Not enough coins!",
+      maxed: "✅ Already at max level!",
+      questDone: (txt, r) => `🎉 Quest done: ${txt} (+${r}g)!`,
+      levelUp: (lv) => `⭐ Level ${lv}! Check new seeds & upgrades.`,
+      achUnlock: (name) => `🏆 Achievement: ${name}! (+30g)`,
+      rainStart: "🌧️ It's raining — all crops auto-watered!",
+      newDay: (d, sName, wName) => `📅 Day ${d} — ${sName} • ${wName}`,
+      newSeason: (icon, sName) => `${icon} Season change: Welcome ${sName}!`,
+      pestSpawn: "🐛 Pest alert! Catch it within 20s!",
+      pestWither: "🥀 A crop withered from pests! Clear it with Shovel.",
+      chestCoins: "🎁 Mystery Chest: +50g!",
+      chestFert: "🎁 Mystery Chest: +2 Fertilizer!",
+      chestGold: "🎁 Mystery Chest: +1 Golden Seed!",
+      bankruptcy: "🌱 Gardener Relief Grant: +15g to buy fresh seeds!",
+      noDryCrop: "💧 All growing crops have full water.",
+      noReadyCrop: "🧺 No ripe crops to harvest right now.",
+      resetDone: "🌱 Fresh garden ready!",
+      resetConfirm: "Restart from scratch? All current progress will be reset.",
+      goldenNoStock: "✨ No Golden Seeds left — buy in Shop or find a Mystery Chest!",
+      goldenToggleOn: "✨ Golden Seed mode ON!",
+      goldenToggleOff: "✨ Golden Seed mode OFF.",
+      harvestBatch: (n, total) => `🧺 Harvested ${n} crops: +${total}g!`
+    },
+    helpModal: `<h2>🌱 How to Play — Four Seasons Garden</h2>
+      <p><b>Goal:</b> Plant seeds, water crops, catch pests, harvest for coins, upgrade tools, and complete the 6-crop Golden Almanac.</p>
+      <p>🪄 <b>Smart Mode:</b> Click or <b>hold & drag</b> across plots to auto-catch pests, clear dead crops, water, harvest, or plant.</p>
+      <p>⌨️ <b>Shortcuts:</b> <span class="kbd">1</span>–<span class="kbd">6</span> select seed • <span class="kbd">Space</span> water driest crop • <span class="kbd">H</span> harvest all • <span class="kbd">P</span> pause • <span class="kbd">Esc</span> close dialog.</p>
+      <p>☀️ <b>Pro Tip:</b> Plant <b>🌻 Sunflowers</b> beside other crops for a <b>+15% Solar Aura</b> speed boost. Every 3 days the season changes (+30% price & growth for the featured crop).</p>
+      <p>💾 Auto-saved locally in your browser (100% offline).</p>
+      <button class="btn primary" style="width:100%" onclick="closeModal()">Start Gardening! 🌻</button>`,
+    yearModal: (yDone, coins, harvested, almanacCount) => `<h2>🎆 Year ${yDone} Complete!</h2>
+      <p>You completed a full four-season cycle (Spring → Summer → Autumn → Winter)!</p>
+      <ul>
+        <li>🎁 New Year Festival Bonus: <b>+100g</b></li>
+        <li>🪙 Current Coins: <b>${coins}g</b></li>
+        <li>🧺 Total Harvests: <b>${harvested}</b></li>
+        <li>✨ Golden Almanac: <b>${almanacCount}/6</b></li>
+      </ul>
+      <button class="btn primary" style="width:100%" onclick="closeModal()">Begin Year ${yDone+1}! 🌸</button>`
+  }
+};
+
+function t() { return I18N[S.lang] || I18N.vi; }
+
+/* ---------- Inline SVG Botanical Artwork ---------- */
+function cropSvg(cropKey, stage, withered, weed) {
+  if (withered) {
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 54 C32 40 30 30 22 24" stroke="#795548" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M30 38 C38 35 44 38 46 44 C39 45 34 43 30 38Z" fill="#8d6e63"/>
+      <path d="M24 26 C18 28 15 33 16 38 C22 36 25 32 24 26Z" fill="#a1887f"/>
+      <circle cx="20" cy="25" r="5" fill="#78909c"/>
+      <path d="M16 25 C14 31 18 35 22 33" fill="#607d8b"/>
+    </svg>`;
+  }
+  if (!cropKey && weed) {
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 54 Q22 34 14 22 Q24 30 30 46 Z" fill="#558b2f"/>
+      <path d="M32 54 Q32 28 32 14 Q37 28 34 54 Z" fill="#7cb342"/>
+      <path d="M32 54 Q42 32 50 22 Q41 34 34 54 Z" fill="#689f38"/>
+      <path d="M26 54 Q16 42 10 38 Q20 44 26 54 Z" fill="#33691e"/>
+      <path d="M38 54 Q48 42 54 38 Q44 44 38 54 Z" fill="#33691e"/>
+    </svg>`;
+  }
+  if (!cropKey) {
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <ellipse cx="32" cy="48" rx="18" ry="5" fill="rgba(62,39,35,.32)"/>
+      <circle cx="24" cy="47" r="2" fill="#5d4037"/>
+      <circle cx="38" cy="49" r="1.8" fill="#4e342e"/>
+      <circle cx="31" cy="45" r="1.5" fill="#5d4037"/>
+    </svg>`;
+  }
+  if (stage === 0) {
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <ellipse cx="32" cy="53" rx="13" ry="4" fill="rgba(40,24,18,.35)"/>
+      <path d="M32 52 L32 34" stroke="#66bb6a" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M32 37 C23 30 17 33 19 39 C23 42 29 40 32 37Z" fill="#81c784"/>
+      <path d="M32 35 C41 28 47 31 45 37 C41 40 35 38 32 35Z" fill="#a5d6a7"/>
+    </svg>`;
+  }
+  if (stage === 1) {
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <ellipse cx="32" cy="54" rx="15" ry="4.5" fill="rgba(40,24,18,.35)"/>
+      <path d="M32 53 L32 24" stroke="#43a047" stroke-width="4" stroke-linecap="round"/>
+      <path d="M32 42 C20 34 12 37 15 44 C21 47 28 45 32 42Z" fill="#66bb6a"/>
+      <path d="M32 40 C44 32 52 35 49 42 C43 45 36 43 32 40Z" fill="#4caf50"/>
+      <path d="M32 30 C22 20 18 24 21 31 C25 34 29 33 32 30Z" fill="#81c784"/>
+      <path d="M32 28 C42 18 46 22 43 29 C39 32 35 31 32 28Z" fill="#66bb6a"/>
+    </svg>`;
+  }
+  const ripe = stage === 3;
+  const sc = ripe ? 1 : 0.8;
+  const gOpen = ripe ? "" : `<g transform="translate(32 36) scale(${sc}) translate(-32 -36)">`;
+  const gClose = ripe ? "" : `</g>`;
+  if (cropKey === "carrot") {
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">${gOpen}
+      <path d="M32 24 C24 10 18 14 25 26 M32 24 C32 8 36 8 35 25 M32 24 C42 11 46 16 37 26" stroke="#2e7d32" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M22 26 Q32 21 42 26 L34 55 Q32 58 30 55 Z" fill="#fb8c00"/>
+      <path d="M27 26 L32 55 L34 55 L42 26 Q35 23 27 26Z" fill="#ef6c00" opacity=".45"/>
+      <path d="M25 33 H33 M29 41 H36 M28 48 H33" stroke="#ffe0b2" stroke-width="2" stroke-linecap="round"/>
+    ${gClose}</svg>`;
+  }
+  if (cropKey === "tomato") {
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">${gOpen}
+      <path d="M32 55 L32 20" stroke="#2e7d32" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="24" cy="36" r="11" fill="#e53935"/>
+      <circle cx="40" cy="38" r="10.5" fill="#f44336"/>
+      <circle cx="32" cy="27" r="11.5" fill="#ef5350"/>
+      <circle cx="28" cy="23" r="3" fill="#ffcdd2" opacity=".75"/>
+      <path d="M32 14 L27 19 L32 17 L37 19 Z" fill="#2e7d32"/>
+      <path d="M24 24 L20 28 L24 27 L28 28 Z" fill="#2e7d32"/>
+    ${gClose}</svg>`;
+  }
+  if (cropKey === "strawberry") {
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">${gOpen}
+      <path d="M22 25 C28 16 36 16 42 25" fill="#43a047"/>
+      <path d="M18 27 C17 41 26 54 32 56 C38 54 47 41 46 27 C43 21 21 21 18 27Z" fill="#e91e63"/>
+      <path d="M22 25 C22 39 28 50 32 55 C26 52 19 41 18 27Z" fill="#c2185b" opacity=".35"/>
+      <path d="M20 24 L26 20 L32 25 L38 20 L44 24 L37 28 L32 26 L27 28 Z" fill="#2e7d32"/>
+      <circle cx="25" cy="33" r="1.4" fill="#fff59d"/><circle cx="33" cy="32" r="1.4" fill="#fff59d"/>
+      <circle cx="39" cy="34" r="1.4" fill="#fff59d"/><circle cx="28" cy="41" r="1.4" fill="#fff59d"/>
+      <circle cx="36" cy="42" r="1.4" fill="#fff59d"/><circle cx="32" cy="49" r="1.4" fill="#fff59d"/>
+    ${gClose}</svg>`;
+  }
+  if (cropKey === "sunflower") {
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">${gOpen}
+      <path d="M32 56 L32 32" stroke="#388e3c" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M32 45 C22 40 18 44 22 49 C26 51 30 48 32 45Z" fill="#66bb6a"/>
+      <path d="M32 42 C42 37 46 41 42 46 C38 48 34 45 32 42Z" fill="#4caf50"/>
+      <g fill="#ffca28" stroke="#f57f17" stroke-width=".7">
+        <ellipse cx="32" cy="11" rx="4" ry="7"/><ellipse cx="32" cy="37" rx="4" ry="7"/>
+        <ellipse cx="19" cy="24" rx="7" ry="4"/><ellipse cx="45" cy="24" rx="7" ry="4"/>
+        <ellipse cx="23" cy="15" rx="4" ry="6" transform="rotate(-45 23 15)"/>
+        <ellipse cx="41" cy="15" rx="4" ry="6" transform="rotate(45 41 15)"/>
+        <ellipse cx="23" cy="33" rx="4" ry="6" transform="rotate(45 23 33)"/>
+        <ellipse cx="41" cy="33" rx="4" ry="6" transform="rotate(-45 41 33)"/>
+      </g>
+      <circle cx="32" cy="24" r="9.5" fill="#5d4037"/>
+      <circle cx="32" cy="24" r="6.5" fill="#795548"/>
+      <circle cx="29" cy="22" r="1.3" fill="#ffca28"/><circle cx="35" cy="22" r="1.3" fill="#ffca28"/>
+      <circle cx="32" cy="26" r="1.3" fill="#ffca28"/>
+    ${gClose}</svg>`;
+  }
+  if (cropKey === "pumpkin") {
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">${gOpen}
+      <path d="M32 23 C32 16 36 13 40 14" stroke="#33691e" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="22" cy="38" rx="11" ry="15" fill="#ef6c00"/>
+      <ellipse cx="42" cy="38" rx="11" ry="15" fill="#ef6c00"/>
+      <ellipse cx="27" cy="38" rx="10" ry="16" fill="#fb8c00"/>
+      <ellipse cx="37" cy="38" rx="10" ry="16" fill="#fb8c00"/>
+      <ellipse cx="32" cy="38" rx="8.5" ry="16.5" fill="#ffa726"/>
+      <path d="M28 28 Q26 35 28 43" stroke="#ffe0b2" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+    ${gClose}</svg>`;
+  }
+  return `<svg viewBox="0 0 64 64" aria-hidden="true">${gOpen}
+    <path d="M24 55 L21 26 M32 55 L32 16 M40 55 L43 26" stroke="#43a047" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#8e24aa">
+      <circle cx="32" cy="14" r="3.5"/><circle cx="29" cy="20" r="3.5"/><circle cx="35" cy="20" r="3.5"/>
+      <circle cx="30" cy="27" r="3.5"/><circle cx="34" cy="27" r="3.5"/><circle cx="32" cy="33" r="3"/>
+    </g>
+    <g fill="#ab47bc">
+      <circle cx="21" cy="22" r="3"/><circle cx="19" cy="28" r="3"/><circle cx="23" cy="29" r="3"/>
+      <circle cx="43" cy="22" r="3"/><circle cx="41" cy="28" r="3"/><circle cx="45" cy="29" r="3"/>
+    </g>
+    <circle cx="32" cy="14" r="1.5" fill="#f3e5f5"/>
+  ${gClose}</svg>`;
+}
+
+/* ---------- Game State & Migration ---------- */
+let S = null;
+let selectedSeed = "carrot";
+let tool = "smart";
+let useGoldenSeed = false;
+let paused = false;
+let combo = 0;
+let lastHarvestAt = 0;
+let musicTimer = null;
+let audioCtx = null;
+let questTimers = [];
+let isDragging = false;
+let dragHandled = new Set();
+let dragVisitedAny = false;
+let lastTick = Date.now();
+
+function detectDefaultLang() {
+  try {
+    const nav = (typeof navigator !== "undefined" && navigator.language) ? navigator.language.toLowerCase() : "vi";
+    return nav.startsWith("vi") ? "vi" : "en";
+  } catch (e) { return "vi"; }
+}
+
+function emptyPlot() {
+  return { crop: null, progress: 0, water: 0, fert: false, pest: 0, weed: false, withered: false, golden: false };
+}
+
+function defaultState() {
+  return {
+    lang: detectDefaultLang(),
+    coins: 80,
+    xp: 0,
+    level: 1,
+    day: 1,
+    dayT: 0,
+    weather: 0,
+    plots: Array.from({ length: PLOTS }, emptyPlot),
+    fert: 1,
+    sprinkler: 0,
+    sprinklerT: 0,
+    scarecrow: 0,
+    canLv: 1,
+    goldenSeeds: 0,
+    harvested: 0,
+    planted: 0,
+    earned: 0,
+    bestCombo: 0,
+    chestAt: 0,
+    quests: [],
+    ach: [],
+    almanac: [],
+    seenHelp: false,
+    soundOn: true,
+    musicOn: true
+  };
+}
+
+function migrateAchievementIds(arr) {
+  if (!Array.isArray(arr)) return [];
+  const valid = new Set(ACH_LIST.map(a => a.id));
+  const out = [];
+  arr.forEach(id => {
+    let mapped = id;
+    if (id === "level3") mapped = "lv3";
+    else if (id === "level5") mapped = "lv5";
+    else if (typeof id === "string" && id.startsWith("level")) return;
+    if (valid.has(mapped) && !out.includes(mapped)) out.push(mapped);
+  });
+  return out;
+}
+
+function load() {
+  const base = defaultState();
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        S = Object.assign(base, parsed);
+        if (!Array.isArray(S.plots) || S.plots.length !== PLOTS) {
+          S.plots = Array.from({ length: PLOTS }, (_, idx) => (Array.isArray(parsed.plots) && parsed.plots[idx]) ? Object.assign(emptyPlot(), parsed.plots[idx]) : emptyPlot());
+        } else {
+          S.plots = S.plots.map(p => {
+            const np = Object.assign(emptyPlot(), p || {});
+            if (np.crop && !CROPS[np.crop]) np.crop = null;
+            np.progress = Math.max(0, Math.min(1, Number(np.progress) || 0));
+            np.water = Math.max(0, Math.min(100, Number(np.water) || 0));
+            np.pest = Math.max(0, Number(np.pest) || 0);
+            return np;
+          });
+        }
+        S.lang = (S.lang === "en" || S.lang === "vi") ? S.lang : base.lang;
+        S.canLv = Math.max(1, Math.min(3, Number(S.canLv) || 1));
+        S.level = Math.max(1, Number(S.level) || 1);
+        S.day = Math.max(1, Number(S.day) || 1);
+        S.coins = Math.max(0, Number(S.coins) || 0);
+        S.xp = Math.max(0, Number(S.xp) || 0);
+        S.bestCombo = Math.max(0, Number(S.bestCombo) || 0);
+        S.sprinklerT = Math.max(0, Number(S.sprinklerT) || 0);
+        S.soundOn = S.soundOn !== false;
+        S.musicOn = S.musicOn !== false;
+        S.ach = migrateAchievementIds(S.ach);
+        S.almanac = Array.isArray(S.almanac) ? S.almanac.filter(k => Boolean(CROPS[k])) : [];
+        if (!Array.isArray(S.quests) || S.quests.length !== 3) {
+          makeQuests(true);
+        } else {
+          S.quests = S.quests.map(q => ({
+            type: q.type || "harvestAny",
+            crop: q.crop || null,
+            n: Math.max(1, Number(q.n) || 5),
+            reward: Math.max(10, Number(q.reward) || 40),
+            have: Math.max(0, Number(q.have) || 0),
+            done: Boolean(q.done)
+          }));
+        }
+        return;
+      }
+    }
+  } catch (e) {}
+  S = base;
+  makeQuests(true);
+}
+
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+function seasonIdx() { return Math.floor((S.day - 1) / 3) % 4; }
+function season() { return SEASONS[seasonIdx()]; }
+function yearNum() { return Math.floor((S.day - 1) / 12) + 1; }
+function dayInYear() { return ((S.day - 1) % 12) + 1; }
+function xpNeed() { return S.level * 100; }
+
+function hasSolarAura(idx) {
+  const r = Math.floor(idx / COLS), c = idx % COLS;
+  const nbrs = [];
+  if (r > 0) nbrs.push(idx - COLS);
+  if (r < ROWS - 1) nbrs.push(idx + COLS);
+  if (c > 0) nbrs.push(idx - 1);
+  if (c < COLS - 1) nbrs.push(idx + 1);
+  return nbrs.some(n => {
+    const np = S.plots[n];
+    return np && np.crop === "sunflower" && !np.withered;
+  });
+}
+
+function getWaterTargets(idx) {
+  const r = Math.floor(idx / COLS), c = idx % COLS;
+  if (S.canLv <= 1) return [idx];
+  const out = [];
+  if (S.canLv === 2) {
+    out.push(idx);
+    if (r > 0) out.push(idx - COLS);
+    if (r < ROWS - 1) out.push(idx + COLS);
+    if (c > 0) out.push(idx - 1);
+    if (c < COLS - 1) out.push(idx + 1);
+    return out;
+  }
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) out.push(nr * COLS + nc);
+    }
+  }
+  return out;
+}
+
+/* ---------- UI Feedback: Toast & FX Overlay ---------- */
+const toastBox = document.getElementById("toast");
+function toast(msg) {
+  if (!toastBox) return;
+  while (toastBox.children.length >= 3) {
+    toastBox.removeChild(toastBox.firstChild);
+  }
+  const el = document.createElement("div");
+  el.className = "toastMsg";
+  el.textContent = msg;
+  toastBox.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.remove(); }, 3000);
+}
+
+const gardenEl = document.getElementById("garden");
+const fxOverlay = document.getElementById("fxOverlay");
+
+function getPlotCenter(idx) {
+  const plotEl = gardenEl && gardenEl.children ? gardenEl.children[idx] : null;
+  if (!plotEl || !plotEl.offsetWidth) {
+    const c = idx % COLS, r = Math.floor(idx / COLS);
+    return { x: (c + 0.5) * 80, y: (r + 0.5) * 84 };
+  }
+  return {
+    x: plotEl.offsetLeft + plotEl.offsetWidth / 2,
+    y: plotEl.offsetTop + plotEl.offsetHeight * 0.42
+  };
+}
+
+function floatText(idx, txt, color) {
+  if (!fxOverlay) return;
+  const pos = getPlotCenter(idx);
+  const f = document.createElement("div");
+  f.className = "float";
+  f.textContent = txt;
+  f.style.left = pos.x + "px";
+  f.style.top = pos.y + "px";
+  if (color) f.style.color = color;
+  fxOverlay.appendChild(f);
+  setTimeout(() => { if (f.parentNode) f.remove(); }, 1050);
+}
+
+function spawnParticles(idx, txt, count) {
+  if (!fxOverlay) return;
+  const pos = getPlotCenter(idx);
+  const n = count || 3;
+  for (let k = 0; k < n; k++) {
+    const p = document.createElement("span");
+    p.className = "particle";
+    p.textContent = txt;
+    p.style.left = pos.x + "px";
+    p.style.top = pos.y + "px";
+    const angle = (-Math.PI * 0.85) + (Math.PI * 0.7) * (n === 1 ? 0.5 : k / (n - 1)) + (Math.random() - 0.5) * 0.35;
+    const dist = 24 + Math.random() * 18;
+    p.style.setProperty("--dx", Math.round(Math.cos(angle) * dist) + "px");
+    p.style.setProperty("--dy", Math.round(Math.sin(angle) * dist) + "px");
+    fxOverlay.appendChild(p);
+    setTimeout(() => { if (p.parentNode) p.remove(); }, 920);
+  }
+}
+
+/* ---------- WebAudio Sound & Pastoral Music ---------- */
+function unlockAudio() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+      audioCtx.resume().catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function playTone(freq, dur, wave, vol, channel) {
+  if (channel === "music" && !S.musicOn) return;
+  if (channel !== "music" && !S.soundOn) return;
+  if (!audioCtx || audioCtx.state === "suspended") return;
+  try {
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = wave || "sine";
+    o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(vol || 0.06, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start(now);
+    o.stop(now + dur + 0.02);
+  } catch (e) {}
+}
+
+function sfx(kind, pitchStep) {
+  if (!S.soundOn) return;
+  if (kind === "plant") {
+    playTone(260, 0.09, "triangle", 0.07, "sfx");
+    setTimeout(() => playTone(350, 0.09, "sine", 0.05, "sfx"), 45);
+  } else if (kind === "water") {
+    playTone(540, 0.1, "sine", 0.06, "sfx");
+    setTimeout(() => playTone(720, 0.12, "sine", 0.05, "sfx"), 55);
+  } else if (kind === "coin") {
+    const mult = Math.pow(1.06, Math.min(8, pitchStep || 0));
+    playTone(Math.round(784 * mult), 0.09, "sine", 0.08, "sfx");
+    setTimeout(() => playTone(Math.round(1175 * mult), 0.14, "sine", 0.08, "sfx"), 70);
+  } else if (kind === "pest") {
+    playTone(420, 0.08, "triangle", 0.07, "sfx");
+    setTimeout(() => playTone(620, 0.11, "triangle", 0.06, "sfx"), 60);
+  } else if (kind === "level") {
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.22, "triangle", 0.08, "sfx"), i * 105));
+  } else if (kind === "gold") {
+    [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => playTone(f, 0.2, "sine", 0.08, "sfx"), i * 85));
+  } else if (kind === "shovel") {
+    playTone(170, 0.11, "triangle", 0.07, "sfx");
+  }
+}
+
+const MELODY = [
+  523, 659, 784, 659, 880, 784, 659, 523,
+  587, 659, 784, 659, 587, 523, 392, 0,
+  523, 659, 784, 1046, 880, 784, 659, 587,
+  659, 587, 523, 440, 392, 523, 0, 0
+];
+const BASS = [
+  131, 0, 196, 0, 175, 0, 196, 0,
+  147, 0, 196, 0, 131, 0, 196, 0,
+  131, 0, 196, 0, 175, 0, 147, 0,
+  165, 0, 131, 0, 196, 0, 131, 0
+];
+let musicStep = 0;
+
+function startMusic() {
+  if (musicTimer) return;
+  musicTimer = setInterval(() => {
+    if (!S.musicOn || paused || (typeof document !== "undefined" && document.hidden)) return;
+    if (!audioCtx || audioCtx.state !== "running") return;
+    const idx = musicStep % MELODY.length;
+    musicStep++;
+    if (MELODY[idx]) playTone(MELODY[idx], 0.34, "triangle", 0.028, "music");
+    if (BASS[idx]) playTone(BASS[idx], 0.42, "sine", 0.022, "music");
+  }, 420);
+}
+
+/* ---------- Quests, Coins, XP & Achievements ---------- */
+function questLabel(q) {
+  const txt = t().questTxt;
+  if (q.type === "harvest") return txt.harvest(q.n, t().crops[q.crop]);
+  if (q.type === "earn") return txt.earn(q.n);
+  if (q.type === "plant") return txt.plant(q.n);
+  if (q.type === "harvestAny") return txt.harvestAny(q.n);
+  if (q.type === "level") return txt.level(q.n);
+  return "";
+}
+
+function buildQuestPool() {
+  const pool = [
+    { type: "harvest", crop: "carrot", n: 5, reward: 40 },
+    { type: "harvest", crop: "tomato", n: 4, reward: 55 },
+    { type: "earn", n: 120, reward: 45 },
+    { type: "plant", n: 8, reward: 35 },
+    { type: "harvestAny", n: 10, reward: 60 }
+  ];
+  if (S.level >= 2) pool.push({ type: "harvest", crop: "strawberry", n: 3, reward: 65 });
+  if (S.level >= 3) pool.push({ type: "harvest", crop: "sunflower", n: 3, reward: 75 });
+  if (S.level >= 4) pool.push({ type: "harvest", crop: "pumpkin", n: 2, reward: 85 });
+  if (S.level >= 5) pool.push({ type: "harvest", crop: "lavender", n: 2, reward: 95 });
+  if (S.level < 3) pool.push({ type: "level", n: 3, reward: 80 });
+  return pool;
+}
+
+function sameQuestSignature(a, b) {
+  return a && b && a.type === b.type && (a.crop || "") === (b.crop || "");
+}
+
+function pickUniqueQuest(excludeList) {
+  const pool = buildQuestPool();
+  const cands = pool.filter(q => !excludeList.some(ex => sameQuestSignature(q, ex)));
+  const src = cands.length ? cands : pool;
+  const picked = src[Math.floor(Math.random() * src.length)];
+  return { ...picked, have: 0, done: false };
+}
+
+function makeQuests(first) {
+  const picked = [];
+  while (picked.length < 3) {
+    picked.push(pickUniqueQuest(picked));
+  }
+  S.quests = picked;
+  if (!first) toast("🎯 " + t().questsTitle);
+}
+
+function clearQuestTimers() {
+  questTimers.forEach(id => clearTimeout(id));
+  questTimers = [];
+}
+
+function addEarnedCoins(amount) {
+  if (amount <= 0) return;
+  S.coins += amount;
+  S.earned += amount;
+  S.quests.forEach(q => {
+    if (!q.done && q.type === "earn") {
+      q.have = Math.min(q.n, q.have + amount);
+    }
+  });
+}
+
+function checkQuests() {
+  let changed = false;
+  S.quests.forEach((q, idx) => {
+    if (q.done) return;
+    if (q.type === "level") q.have = Math.min(q.n, S.level);
+    if (q.have >= q.n) {
+      q.done = true;
+      changed = true;
+      S.coins += q.reward;
+      S.earned += q.reward;
+      toast(t().toasts.questDone(questLabel(q), q.reward));
+      sfx("level");
+      addXp(18);
+      const tid = setTimeout(() => {
+        questTimers = questTimers.filter(id => id !== tid);
+        if (!S.quests[idx] || !S.quests[idx].done) return;
+        const others = S.quests.filter((_, j) => j !== idx);
+        S.quests[idx] = pickUniqueQuest(others);
+        save();
+        renderQuests();
+      }, 1400);
+      questTimers.push(tid);
+    }
+  });
+  if (S.coins >= 1000) checkAch("rich");
+  if (changed) save();
+}
+
+function addXp(n) {
+  S.xp += n;
+  let leveled = false;
+  while (S.xp >= xpNeed()) {
+    S.xp -= xpNeed();
+    S.level++;
+    leveled = true;
+    toast(t().toasts.levelUp(S.level));
+    sfx("level");
+    if (S.level >= 3) checkAch("lv3");
+    if (S.level >= 5) checkAch("lv5");
+  }
+  if (leveled) {
+    renderSeeds();
+    renderShop();
+  }
+}
+
+function checkAch(id) {
+  if (!ACH_LIST.some(a => a.id === id)) return;
+  if (S.ach.includes(id)) return;
+  S.ach.push(id);
+  S.coins += 30;
+  S.earned += 30;
+  toast(t().toasts.achUnlock(t().achNames[id] || id));
+  sfx("gold");
+}
+
+function checkBankruptcy() {
+  if (S.coins >= 5) return false;
+  const hasLiving = S.plots.some(p => p.crop && !p.withered);
+  if (hasLiving) return false;
+  S.coins += 15;
+  toast(t().toasts.bankruptcy);
+  return true;
+}
+
+/* ---------- In-Place Garden DOM & Rendering ---------- */
+const plotCache = new Array(PLOTS).fill("");
+
+function initGardenDOM() {
+  if (!gardenEl || gardenEl.children.length === PLOTS) return;
+  gardenEl.innerHTML = "";
+  for (let i = 0; i < PLOTS; i++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "plot";
+    btn.dataset.i = String(i);
+    btn.innerHTML = `<div class="plotSvg"></div><span class="stage"></span><span class="prog"><i></i></span><div class="moistBar"><i></i></div><span class="waterIcon"></span><span class="solarBadge"></span><span class="fertBadge"></span><div class="pestOverlay"></div>`;
+    gardenEl.appendChild(btn);
+  }
+}
+
+function getPlotStageIndex(p) {
+  if (!p.crop) return -1;
+  if (p.progress >= 1) return 3;
+  if (p.progress >= 0.66) return 2;
+  if (p.progress >= 0.33) return 1;
+  return 0;
+}
+
+function updatePlotDOM(i) {
+  if (!gardenEl || !gardenEl.children[i]) return;
+  const p = S.plots[i];
+  const el = gardenEl.children[i];
+  const st = getPlotStageIndex(p);
+  const pct = Math.floor(p.progress * 100);
+  const waterPct = Math.round(p.water);
+  const pestRem = p.pest > 0 ? Math.max(0, Math.ceil(20 - p.pest)) : 0;
+  const solar = Boolean(p.crop && !p.withered && p.crop !== "sunflower" && hasSolarAura(i));
+  const sig = `${S.lang}|${p.crop||""}|${st}|${pct}|${waterPct}|${p.fert?1:0}|${p.pest>0?pestRem:0}|${p.weed?1:0}|${p.withered?1:0}|${p.golden?1:0}|${solar?1:0}`;
+
+  if (plotCache[i] === sig) return;
+  plotCache[i] = sig;
+
+  const isReady = Boolean(p.crop && !p.withered && p.progress >= 1);
+  const isWatered = Boolean(p.crop && !p.withered && p.water > 15);
+  const isDry = Boolean(p.crop && !p.withered && p.water <= 0);
+  el.className = "plot" +
+    (isReady ? " ready" : "") +
+    (p.golden && p.crop && !p.withered ? " golden" : "") +
+    (p.withered ? " withered" : "") +
+    (isWatered ? " watered" : "") +
+    (isDry ? " dry" : "");
+
+  const svgBox = el.children[0];
+  const stageEl = el.children[1];
+  const progEl = el.children[2];
+  const moistEl = el.children[3];
+  const waterIconEl = el.children[4];
+  const solarEl = el.children[5];
+  const fertEl = el.children[6];
+  const pestEl = el.children[7];
+
+  const svgKey = `${p.crop||""}|${st}|${p.withered?1:0}|${p.weed?1:0}`;
+  if (svgBox.dataset.svgKey !== svgKey) {
+    svgBox.dataset.svgKey = svgKey;
+    svgBox.innerHTML = cropSvg(p.crop, st, p.withered, p.weed);
+  }
+
+  const txt = t();
+  if (p.withered) {
+    stageEl.style.display = "";
+    stageEl.className = "stage deadTag";
+    stageEl.textContent = txt.stageDead;
+    progEl.style.display = "none";
+    moistEl.style.display = "none";
+    waterIconEl.textContent = "";
+    solarEl.textContent = "";
+    fertEl.textContent = "";
+  } else if (p.crop) {
+    stageEl.style.display = "";
+    stageEl.className = "stage" + (p.golden ? " goldTag" : "");
+    stageEl.textContent = (p.golden ? txt.stageGold + " " : "") + pct + "%";
+    progEl.style.display = "";
+    progEl.firstElementChild.style.width = pct + "%";
+    moistEl.style.display = "";
+    moistEl.firstElementChild.style.width = waterPct + "%";
+    waterIconEl.textContent = p.water > 50 ? "💧" : p.water > 0 ? "💦" : "🏜️";
+    solarEl.textContent = solar ? "☀️" : "";
+    fertEl.textContent = p.fert ? "✨" : "";
+  } else if (p.weed) {
+    stageEl.style.display = "";
+    stageEl.className = "stage";
+    stageEl.textContent = txt.stageWeed;
+    progEl.style.display = "none";
+    moistEl.style.display = "none";
+    waterIconEl.textContent = "";
+    solarEl.textContent = "";
+    fertEl.textContent = "";
+  } else {
+    stageEl.style.display = "none";
+    progEl.style.display = "none";
+    moistEl.style.display = "none";
+    waterIconEl.textContent = "";
+    solarEl.textContent = "";
+    fertEl.textContent = "";
+  }
+
+  if (p.pest > 0 && !p.withered) {
+    const pestPct = Math.max(0, Math.min(100, Math.round(((20 - p.pest) / 20) * 100)));
+    const urgentCls = p.pest >= 13 ? " urgent" : "";
+    pestEl.innerHTML = `<span class="pestBug">🐛</span><span class="pestBar${urgentCls}"><i style="width:${pestPct}%"></i></span>`;
+  } else if (pestEl.innerHTML !== "") {
+    pestEl.innerHTML = "";
+  }
+}
+
+function renderGarden() {
+  initGardenDOM();
+  for (let i = 0; i < PLOTS; i++) updatePlotDOM(i);
+}
+
+const seedsEl = document.getElementById("seeds");
+function renderSeeds() {
+  if (!seedsEl) return;
+  const txt = t();
+  const curBonus = season().bonus;
+  seedsEl.innerHTML = "";
+  CROP_KEYS.forEach((k, idx) => {
+    const c = CROPS[k];
+    const locked = S.level < c.lv;
+    const d = document.createElement("div");
+    d.className = "seed" + (selectedSeed === k ? " sel" : "") + (locked ? " locked" : "");
+    let tagHtml = "";
+    if (locked) {
+      tagHtml = `<span>${txt.seedLocked(c.lv)}</span>`;
+    } else {
+      let extra = "";
+      if (k === curBonus) extra = `<span class="sBonus">${txt.seedSeasonTag}</span>`;
+      else if (k === "sunflower") extra = `<span class="sBonus">${txt.seedAuraTag}</span>`;
+      else if (k === "lavender") extra = `<span class="sBonus">${txt.seedColdTag}</span>`;
+      tagHtml = `<span>${txt.seedStats(c)}</span><span>${txt.seedMeta(c)}</span>${extra}`;
+    }
+    d.innerHTML = `<div class="e">${cropSvg(k, 3, false, false)}</div><b>${idx + 1}. ${txt.crops[k]}</b>${tagHtml}`;
+    d.onclick = () => {
+      if (locked) { toast(txt.toasts.needLevel(c.lv, txt.crops[k])); return; }
+      selectedSeed = k;
+      if (tool !== "smart" && tool !== "plant") tool = "plant";
+      syncTools();
+      renderSeeds();
+    };
+    seedsEl.appendChild(d);
+  });
+  const gBtn = document.getElementById("goldenToggleBtn");
+  if (gBtn) {
+    gBtn.textContent = txt.goldenToggle(useGoldenSeed && S.goldenSeeds > 0, S.goldenSeeds);
+    gBtn.classList.toggle("active", Boolean(useGoldenSeed && S.goldenSeeds > 0));
+  }
+}
+
+const shopEl = document.getElementById("shop");
+function renderShop() {
+  if (!shopEl) return;
+  const txt = t();
+  const sh = txt.shopItems;
+  const canPrice = S.canLv === 1 ? 45 : 110;
+  const items = [
+    { id: "fert", name: sh.fertName, desc: sh.fertDesc(S.fert), price: 15, btn: sh.fertBtn, maxed: false },
+    { id: "can", name: sh.canName(S.canLv), desc: sh.canDesc(S.canLv), price: canPrice, btn: sh.canBtn(S.canLv), maxed: S.canLv >= 3 },
+    { id: "sprinkler", name: sh.sprinklerName, desc: sh.sprinklerDesc(S.sprinkler), price: 120, btn: S.sprinkler ? sh.ownedBtn : sh.buyBtn, maxed: Boolean(S.sprinkler) },
+    { id: "scarecrow", name: sh.scarecrowName, desc: sh.scarecrowDesc(S.scarecrow), price: 90, btn: S.scarecrow ? sh.ownedBtn : sh.buyBtn, maxed: Boolean(S.scarecrow) },
+    { id: "golden", name: sh.goldenName, desc: sh.goldenDesc(S.goldenSeeds), price: 60, btn: sh.goldenBtn, maxed: false }
+  ];
+  shopEl.innerHTML = "";
+  items.forEach(it => {
+    const row = document.createElement("div");
+    row.className = "shopItem";
+    row.innerHTML = `<div><b>${it.name}</b><p>${it.desc}</p></div>`;
+    const b = document.createElement("button");
+    b.className = "btn small primary";
+    b.textContent = it.maxed ? it.btn : `${it.btn} • ${it.price}${txt.coinsUnit}`;
+    b.disabled = it.maxed || S.coins < it.price;
+    b.onclick = () => buy(it);
+    row.appendChild(b);
+    shopEl.appendChild(row);
+  });
+}
+
+function buy(it) {
+  const txt = t();
+  if (it.maxed) { toast(txt.toasts.maxed); return; }
+  if (S.coins < it.price) { toast(txt.toasts.cantBuy); return; }
+  S.coins -= it.price;
+  if (it.id === "fert") S.fert++;
+  else if (it.id === "can") S.canLv = Math.min(3, S.canLv + 1);
+  else if (it.id === "sprinkler") { S.sprinkler = 1; S.sprinklerT = 0; }
+  else if (it.id === "scarecrow") S.scarecrow = 1;
+  else if (it.id === "golden") S.goldenSeeds++;
+  toast(txt.toasts.bought(it.name));
+  sfx("coin");
+  checkBankruptcy();
+  save();
+  renderAll();
+}
+
+const questsEl = document.getElementById("quests");
+function renderQuests() {
+  const txt = t();
+  if (questsEl) {
+    questsEl.innerHTML = "";
+    S.quests.forEach(q => {
+      const d = document.createElement("div");
+      d.className = "quest" + (q.done ? " done" : "");
+      const pct = Math.min(100, Math.round((q.have / q.n) * 100));
+      d.innerHTML = `<b>${q.done ? "✅" : "🎯"} ${questLabel(q)}</b> — ${txt.questReward(q.reward)}<br><span>${q.have}/${q.n}</span><div class="qbar"><i style="width:${pct}%"></i></div>`;
+      questsEl.appendChild(d);
+    });
+  }
+  const almTitle = document.getElementById("almanacTitle");
+  if (almTitle) almTitle.textContent = txt.almanacTitle(S.almanac.length);
+  const almEl = document.getElementById("almanac");
+  if (almEl) {
+    almEl.innerHTML = "";
+    CROP_KEYS.forEach(k => {
+      const got = S.almanac.includes(k);
+      const item = document.createElement("div");
+      item.className = "almItem" + (got ? "" : " locked");
+      item.innerHTML = `<div class="almIcon">${cropSvg(k, 3, false, false)}</div><div>${got ? "✨ " : ""}${txt.crops[k]}</div>`;
+      almEl.appendChild(item);
+    });
+  }
+  const achTitle = document.getElementById("achTitle");
+  if (achTitle) achTitle.textContent = txt.achTitle(S.ach.length, ACH_LIST.length);
+  const achEl = document.getElementById("ach");
+  if (achEl) {
+    achEl.innerHTML = "";
+    ACH_LIST.forEach(a => {
+      const got = S.ach.includes(a.id);
+      const chip = document.createElement("span");
+      chip.className = "achChip" + (got ? "" : " locked");
+      chip.textContent = `${a.icon} ${txt.achNames[a.id]}`;
+      achEl.appendChild(chip);
+    });
+  }
+}
+
+function renderStaticTexts() {
+  const txt = t();
+  const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  setTxt("subtitleTxt", txt.subtitle);
+  setTxt("langBtn", txt.langBtn);
+  setTxt("soundBtn", S.soundOn ? txt.soundOn : txt.soundOff);
+  setTxt("musicBtn", S.musicOn ? txt.musicOn : txt.musicOff);
+  setTxt("pauseBtn", paused ? txt.resume : txt.pause);
+  setTxt("helpBtn", txt.helpBtn);
+  setTxt("restartBtn", txt.restartBtn);
+  setTxt("chest", txt.chestMsg);
+  setTxt("gardenTip", txt.gardenTip);
+  setTxt("stHarvestLbl", txt.stHarvest);
+  setTxt("stPlantLbl", txt.stPlant);
+  setTxt("stBestLbl", txt.stBest);
+  setTxt("seedsTitle", txt.seedsTitle);
+  setTxt("toolsTitle", txt.toolsTitle);
+  setTxt("keysHint", txt.keysHint);
+  setTxt("shopTitle", txt.shopTitle);
+  setTxt("shopNote", txt.shopNote);
+  setTxt("questsTitle", txt.questsTitle);
+  setTxt("guideTitle", txt.guideTitle);
+  setTxt("footerTxt", txt.footer);
+  const gb = document.getElementById("guideBody");
+  if (gb) gb.innerHTML = txt.guideHtml;
+  document.querySelectorAll("#tools .tool").forEach(b => {
+    const k = b.dataset.tool;
+    if (txt.toolNames[k]) b.textContent = txt.toolNames[k];
+  });
+}
+
+function syncTools() {
+  const txt = t();
+  document.querySelectorAll("#tools .tool").forEach(b => b.classList.toggle("active", b.dataset.tool === tool));
+  const hintEl = document.getElementById("toolHint");
+  if (!hintEl) return;
+  const h = txt.toolHints[tool];
+  if (tool === "water") hintEl.textContent = h(S.canLv);
+  else if (tool === "fert") hintEl.textContent = h(S.fert);
+  else hintEl.textContent = h || "";
+}
+
+function renderHeaderAndStats() {
+  const s = season();
+  const txt = t();
+  const w = WEATHERS[S.weather];
+  const y = yearNum(), dy = dayInYear();
+  if (document.body) document.body.className = s.cls;
+  const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  setTxt("seasonPill", txt.seasonPill(s, y, dy));
+  setTxt("coinPill", `🪙 ${S.coins}${txt.coinsUnit}`);
+  setTxt("lvl", String(S.level));
+  const xpFill = document.getElementById("xpFill");
+  if (xpFill) xpFill.style.width = Math.min(100, (S.xp / xpNeed()) * 100) + "%";
+  setTxt("xpTxt", `${S.xp}/${xpNeed()}`);
+  setTxt("weather", `${w.icon} ${txt.weathers[w.key]}`);
+  setTxt("dayInfo", txt.dayInfo(y, dy, txt.seasons[s.key], txt.crops[s.bonus]));
+  setTxt("combo", txt.combo(combo));
+  setTxt("clock", txt.clock(Math.max(1, Math.ceil(DAY_LEN - S.dayT))));
+  setTxt("stHarvest", String(S.harvested));
+  setTxt("stPlant", String(S.planted));
+  setTxt("stBest", String(S.bestCombo));
+
+  const sb = document.getElementById("sprinklerBadge");
+  if (sb) { sb.textContent = S.sprinkler ? txt.sprinklerOn : txt.sprinklerOff; sb.classList.toggle("off", !S.sprinkler); }
+  const scb = document.getElementById("scarecrowBadge");
+  if (scb) { scb.textContent = S.scarecrow ? txt.scarecrowOn : txt.scarecrowOff; scb.classList.toggle("off", !S.scarecrow); }
+  setTxt("canBadge", txt.canBadge(S.canLv));
+}
+
+function renderAll() {
+  renderStaticTexts();
+  renderHeaderAndStats();
+  renderGarden();
+  renderSeeds();
+  renderShop();
+  renderQuests();
+  syncTools();
+}
+
+/* ---------- Core Player Actions ---------- */
+function waterPlotArea(i, silentToast) {
+  const p = S.plots[i];
+  if (!p.crop || p.withered) {
+    if (!silentToast) toast(t().toasts.needWaterCrop);
+    return false;
+  }
+  const targets = getWaterTargets(i);
+  let wateredAny = false;
+  targets.forEach(idx => {
+    const tp = S.plots[idx];
+    if (tp && tp.crop && !tp.withered) {
+      tp.water = 100;
+      wateredAny = true;
+      spawnParticles(idx, "💧", idx === i ? 3 : 2);
+    }
+  });
+  if (wateredAny) {
+    sfx("water");
+    save();
+    renderAll();
+  }
+  return wateredAny;
+}
+
+function plantAt(i, quiet) {
+  const txt = t();
+  const p = S.plots[i];
+  if (p.crop || p.withered) return false;
+  if (p.weed) {
+    if (!quiet) toast(txt.toasts.pullWeedFirst);
+    return false;
+  }
+  const c = CROPS[selectedSeed];
+  if (S.level < c.lv) {
+    if (!quiet) toast(txt.toasts.needLevel(c.lv, txt.crops[selectedSeed]));
+    return false;
+  }
+  if (S.coins < c.cost) {
+    if (!quiet) toast(txt.toasts.needCoins(c.cost, txt.crops[selectedSeed]));
+    return false;
+  }
+  S.coins -= c.cost;
+  let golden = false;
+  if (useGoldenSeed && S.goldenSeeds > 0) {
+    S.goldenSeeds--;
+    golden = true;
+    if (S.goldenSeeds === 0) useGoldenSeed = false;
+    toast(txt.toasts.goldenUsed);
+  } else if (Math.random() < 0.04) {
+    golden = true;
+    toast(txt.toasts.goldenLucky);
+  }
+  p.crop = selectedSeed;
+  p.progress = 0;
+  p.water = 30;
+  p.fert = false;
+  p.pest = 0;
+  p.weed = false;
+  p.withered = false;
+  p.golden = golden;
+  S.planted++;
+  S.quests.forEach(q => { if (!q.done && q.type === "plant") q.have = Math.min(q.n, q.have + 1); });
+  sfx("plant");
+  spawnParticles(i, golden ? "✨" : "🌱", 3);
+  checkQuests();
+  save();
+  renderAll();
+  return true;
+}
+
+function harvestPlot(i, quiet, batchMode) {
+  const txt = t();
+  const p = S.plots[i];
+  if (!p.crop) {
+    if (!quiet) toast(txt.toasts.needHarvestCrop);
+    return 0;
+  }
+  if (p.withered) {
+    if (!quiet) toast(txt.toasts.witheredBlocked);
+    return 0;
+  }
+  if (p.progress < 1) {
+    if (!quiet) {
+      const rem = Math.max(1, Math.ceil((1 - p.progress) * CROPS[p.crop].time));
+      toast(txt.toasts.notReady(rem));
+    }
+    return 0;
+  }
+  const cropKey = p.crop;
+  const c = CROPS[cropKey];
+  const now = Date.now();
+  combo = (now - lastHarvestAt < 3500) ? combo + 1 : 1;
+  lastHarvestAt = now;
+  S.bestCombo = Math.max(S.bestCombo, combo);
+
+  let sell = c.sell;
+  if (p.golden) {
+    sell *= 5;
+    if (!S.almanac.includes(cropKey)) {
+      S.almanac.push(cropKey);
+      if (S.almanac.length >= CROP_KEYS.length) checkAch("almanac");
+    }
+    checkAch("gold");
+    if (!batchMode) sfx("gold");
+  }
+  if (season().bonus === cropKey) sell = Math.round(sell * 1.3);
+  const comboBonus = (combo - 1) * 2;
+  sell += comboBonus;
+
+  addEarnedCoins(sell);
+  S.harvested++;
+  addXp(c.xp);
+  S.quests.forEach(q => {
+    if (q.done) return;
+    if (q.type === "harvest" && q.crop === cropKey) q.have = Math.min(q.n, q.have + 1);
+    if (q.type === "harvestAny") q.have = Math.min(q.n, q.have + 1);
+  });
+
+  floatText(i, `+${sell}${txt.coinsUnit}${combo > 1 ? " 🔥x" + combo : ""}`, p.golden ? "#d84315" : "#f57f17");
+  spawnParticles(i, p.golden ? "✨" : "🎉", 3);
+  if (!batchMode) sfx("coin", combo - 1);
+
+  if (S.harvested >= 1) checkAch("first");
+  if (S.harvested >= 10) checkAch("ten");
+  if (S.harvested >= 50) checkAch("fifty");
+  if (combo >= 5) checkAch("combo5");
+  if (S.coins >= 1000) checkAch("rich");
+
+  S.plots[i] = emptyPlot();
+  if (!batchMode) {
+    checkQuests();
+    save();
+    renderAll();
+  }
+  return sell;
+}
+
+function clearPlot(i, quiet) {
+  const txt = t();
+  const p = S.plots[i];
+  if (p.withered || p.weed || p.crop) {
+    S.plots[i] = emptyPlot();
+    if (!quiet) toast(txt.toasts.cleared);
+    sfx("shovel");
+    spawnParticles(i, "💨", 2);
+    checkBankruptcy();
+    save();
+    renderAll();
+    return true;
+  }
+  if (!quiet) toast(txt.toasts.alreadyEmpty);
+  return false;
+}
+
+function clickPlot(i, isFirstInStroke) {
+  const quiet = isFirstInStroke === false;
+  const txt = t();
+  if (paused) {
+    if (!quiet) toast(txt.toasts.paused);
+    return;
+  }
+  const p = S.plots[i];
+  if (!p) return;
+
+  if (tool === "shovel") {
+    clearPlot(i, quiet);
+    return;
+  }
+  if (p.pest > 0 && !p.withered) {
+    p.pest = 0;
+    addEarnedCoins(3);
+    addXp(2);
+    toast(txt.toasts.catchPest);
+    sfx("pest");
+    floatText(i, `+3${txt.coinsUnit}`, "#2e7d32");
+    spawnParticles(i, "💥", 2);
+    checkQuests();
+    save();
+    renderAll();
+    return;
+  }
+  if (p.weed && !p.crop) {
+    p.weed = false;
+    addEarnedCoins(2);
+    addXp(2);
+    if (!quiet) toast(txt.toasts.pullWeed);
+    sfx("plant");
+    floatText(i, `+2${txt.coinsUnit}`, "#388e3c");
+    spawnParticles(i, "🌿", 2);
+    checkQuests();
+    save();
+    renderAll();
+    return;
+  }
+  if (tool === "water") {
+    waterPlotArea(i, quiet);
+    return;
+  }
+  if (tool === "fert") {
+    if (!p.crop || p.withered) { if (!quiet) toast(txt.toasts.needWaterCrop); return; }
+    if (S.fert <= 0) { if (!quiet) toast(txt.toasts.fertEmpty); return; }
+    if (p.fert) { if (!quiet) toast(txt.toasts.fertAlready); return; }
+    S.fert--;
+    p.fert = true;
+    toast(txt.toasts.fertApplied);
+    sfx("coin");
+    spawnParticles(i, "✨", 3);
+    save();
+    renderAll();
+    return;
+  }
+  if (tool === "harvest") {
+    harvestPlot(i, quiet, false);
+    return;
+  }
+  if (tool === "plant") {
+    if (p.crop) {
+      if (p.withered) { if (!quiet) toast(txt.toasts.witheredBlocked); return; }
+      if (p.progress >= 1) { harvestPlot(i, quiet, false); return; }
+      if (!quiet) toast(txt.toasts.notReady(Math.max(1, Math.ceil((1 - p.progress) * CROPS[p.crop].time))));
+      return;
+    }
+    plantAt(i, quiet);
+    return;
+  }
+
+  /* Smart tool */
+  if (p.withered) { clearPlot(i, quiet); return; }
+  if (p.crop) {
+    if (p.progress >= 1) { harvestPlot(i, quiet, false); return; }
+    if (p.water < 85) { waterPlotArea(i, quiet); return; }
+    if (!quiet) {
+      const rem = Math.max(1, Math.ceil((1 - p.progress) * CROPS[p.crop].time));
+      toast(txt.toasts.notReady(rem));
+    }
+    return;
+  }
+  plantAt(i, quiet);
+}
+
+/* ---------- Game Loop (1s Simulation Tick) ---------- */
+function tickGame(dt) {
+  if (paused) return;
+  const txt = t();
+  S.dayT += dt;
+
+  if (S.dayT >= DAY_LEN) {
+    S.dayT -= DAY_LEN;
+    const prevSeason = seasonIdx();
+    const prevYear = yearNum();
+    S.day++;
+    const w = Math.floor(Math.random() * WEATHERS.length);
+    S.weather = w;
+    const s = season();
+    const curYear = yearNum();
+
+    if (WEATHERS[w].rain) {
+      S.plots.forEach(p => { if (p.crop && !p.withered) p.water = 100; });
+      toast(txt.toasts.rainStart);
+    } else {
+      toast(txt.toasts.newDay(S.day, txt.seasons[s.key], txt.weathers[WEATHERS[w].key]));
+    }
+    if (seasonIdx() !== prevSeason) {
+      toast(txt.toasts.newSeason(s.icon, txt.seasons[s.key]));
+    }
+    if (curYear > prevYear) {
+      addEarnedCoins(100);
+      checkAch("year1");
+      showModal(txt.yearModal(prevYear, S.coins, S.harvested, S.almanac.length));
+    }
+    checkQuests();
+  }
+
+  const wObj = WEATHERS[S.weather];
+  const sIdx = seasonIdx();
+  const sBonusCrop = SEASONS[sIdx].bonus;
+  const dryRate = (sIdx === 1 ? 2.1 : 1.8) * (S.canLv >= 3 ? 0.8 : 1.0);
+
+  S.plots.forEach((p, i) => {
+    if (!p.crop || p.withered) return;
+    if (p.pest > 0) {
+      p.pest += dt;
+      if (p.pest >= 20) {
+        p.withered = true;
+        p.pest = 0;
+        toast(txt.toasts.pestWither);
+        checkBankruptcy();
+        return;
+      }
+    }
+    if (wObj.rain) {
+      p.water = 100;
+    } else {
+      p.water = Math.max(0, p.water - dt * dryRate);
+    }
+    if (p.water <= 0 || p.progress >= 1) return;
+
+    let speed = (dt / CROPS[p.crop].time) * wObj.mult;
+    if (p.fert) speed *= 2;
+    if (sBonusCrop === p.crop) speed *= 1.3;
+    if (sIdx === 3 && p.crop !== "lavender") speed *= 0.75;
+    if (p.crop !== "sunflower" && hasSolarAura(i)) speed *= 1.15;
+    p.progress = Math.min(1, p.progress + speed);
+  });
+
+  if (S.sprinkler) {
+    S.sprinklerT += dt;
+    if (S.sprinklerT >= 10) {
+      S.sprinklerT -= 10;
+      let sprayed = false;
+      S.plots.forEach((p, idx) => {
+        if (p.crop && !p.withered) {
+          p.water = 100;
+          sprayed = true;
+          const el = gardenEl && gardenEl.children ? gardenEl.children[idx] : null;
+          if (el) {
+            el.classList.remove("spray");
+            void el.offsetWidth;
+            el.classList.add("spray");
+          }
+        }
+      });
+      if (sprayed) sfx("water");
+    }
+  }
+
+  const pestMult = S.scarecrow ? 0.35 : 1;
+  if (Math.random() < (dt / 22) * pestMult) {
+    const cands = [];
+    S.plots.forEach((p, i) => {
+      if (p.crop && !p.withered && p.progress < 1 && p.pest === 0) cands.push(i);
+    });
+    if (cands.length) {
+      const target = cands[Math.floor(Math.random() * cands.length)];
+      S.plots[target].pest = 0.05;
+      toast(txt.toasts.pestSpawn);
+    }
+  }
+
+  if (Math.random() < (dt / 28) * pestMult) {
+    const empt = [];
+    S.plots.forEach((p, i) => {
+      if (!p.crop && !p.weed && !p.withered) empt.push(i);
+    });
+    if (empt.length) {
+      S.plots[empt[Math.floor(Math.random() * empt.length)]].weed = true;
+    }
+  }
+
+  const chestEl = document.getElementById("chest");
+  if (chestEl && !chestEl.classList.contains("show") && Math.random() < dt / 85) {
+    chestEl.classList.add("show");
+    S.chestAt = Date.now();
+  }
+
+  if (combo > 0 && Date.now() - lastHarvestAt > 3500) combo = 0;
+
+  const nightEl = document.getElementById("night");
+  if (nightEl) {
+    const frac = S.dayT / DAY_LEN;
+    nightEl.style.opacity = frac > 0.82 ? "0.28" : frac < 0.1 ? "0.14" : "0";
+  }
+
+  save();
+  renderHeaderAndStats();
+  renderGarden();
+  renderShop();
+  renderQuests();
+}
+
+setInterval(() => {
+  if (paused) return;
+  const now = Date.now();
+  const dt = Math.min(2, (now - lastTick) / 1000);
+  lastTick = now;
+  tickGame(dt);
+}, 1000);
+
+/* ---------- Seasonal Ambient Weather Canvas ---------- */
+(function initWeatherCanvas() {
+  const canvas = document.getElementById("fxCanvas");
+  if (!canvas || typeof canvas.getContext !== "function") return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let W = 0, H = 0;
+  function resize() {
+    W = canvas.width = window.innerWidth || 800;
+    H = canvas.height = window.innerHeight || 600;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const motes = Array.from({ length: 34 }, () => ({
+    x: Math.random() * 1200, y: Math.random() * 800,
+    vx: (Math.random() - 0.5) * 0.6, vy: 0.4 + Math.random() * 0.9,
+    r: 2 + Math.random() * 3.5, ph: Math.random() * 6.28
+  }));
+
+  function frame() {
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(frame);
+    if (paused || (typeof document !== "undefined" && document.hidden) || !S) return;
+    ctx.clearRect(0, 0, W, H);
+    const sIdx = seasonIdx();
+    const isRain = WEATHERS[S.weather].rain;
+
+    if (isRain) {
+      ctx.strokeStyle = "rgba(100,181,246,0.45)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        m.x -= 2.2; m.y += 10 + m.r * 1.4;
+        if (m.y > H) { m.y = -14; m.x = Math.random() * (W + 120); }
+        if (m.x < -20) m.x = W + 20;
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(m.x - 4, m.y + 13);
+      }
+      ctx.stroke();
+      return;
+    }
+
+    for (let i = 0; i < motes.length; i++) {
+      const m = motes[i];
+      m.ph += 0.03;
+      if (sIdx === 0) {
+        m.x += Math.sin(m.ph) * 0.6 + 0.25; m.y += 0.7 + m.r * 0.12;
+        ctx.fillStyle = "rgba(255,182,193,0.72)";
+        ctx.beginPath(); ctx.ellipse(m.x, m.y, m.r + 1, m.r * 0.6, m.ph, 0, Math.PI * 2); ctx.fill();
+      } else if (sIdx === 1) {
+        m.x += Math.cos(m.ph) * 0.35; m.y -= 0.25;
+        const dusk = S.dayT / DAY_LEN > 0.72;
+        ctx.fillStyle = dusk ? `rgba(255,238,88,${0.4 + 0.35 * Math.sin(m.ph * 2)})` : "rgba(255,249,196,0.45)";
+        ctx.beginPath(); ctx.arc(m.x, m.y, dusk ? m.r * 0.8 : m.r * 0.9, 0, Math.PI * 2); ctx.fill();
+      } else if (sIdx === 2) {
+        m.x += Math.sin(m.ph) * 0.9 + 0.4; m.y += 0.85 + m.r * 0.15;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(245,124,0,0.68)" : "rgba(216,67,21,0.62)";
+        ctx.beginPath(); ctx.ellipse(m.x, m.y, m.r + 1.5, m.r * 0.65, m.ph * 1.4, 0, Math.PI * 2); ctx.fill();
+      } else {
+        m.x += Math.sin(m.ph) * 0.45; m.y += 0.65 + m.r * 0.12;
+        ctx.fillStyle = "rgba(255,255,255,0.82)";
+        ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 0.75, 0, Math.PI * 2); ctx.fill();
+      }
+      if (m.y > H + 12) { m.y = -10; m.x = Math.random() * W; }
+      if (m.y < -14) { m.y = H + 8; m.x = Math.random() * W; }
+      if (m.x > W + 16) m.x = -10;
+      if (m.x < -16) m.x = W + 10;
+    }
+  }
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(frame);
+})();
+
+/* ---------- Modals & Input Wiring ---------- */
+const overlayEl = document.getElementById("overlay");
+const overlayBoxEl = document.getElementById("overlayBox");
+
+function showModal(html) {
+  if (!overlayEl || !overlayBoxEl) return;
+  overlayBoxEl.innerHTML = html;
+  overlayEl.style.display = "flex";
+}
+
+function closeModal() {
+  if (!overlayEl) return;
+  overlayEl.style.display = "none";
+}
+
+if (overlayEl) {
+  overlayEl.onclick = (e) => { if (e.target === overlayEl) closeModal(); };
+}
+
+if (gardenEl) {
+  gardenEl.addEventListener("pointerdown", (e) => {
+    unlockAudio();
+    const plot = e.target && e.target.closest ? e.target.closest(".plot") : null;
+    if (!plot) return;
+    isDragging = true;
+    dragHandled = new Set();
+    dragVisitedAny = false;
+    const idx = Number(plot.dataset.i);
+    if (!Number.isNaN(idx)) {
+      dragHandled.add(idx);
+      dragVisitedAny = true;
+      clickPlot(idx, true);
+    }
+  });
+  gardenEl.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    const target = typeof document.elementFromPoint === "function" ? document.elementFromPoint(e.clientX, e.clientY) : e.target;
+    const plot = target && target.closest ? target.closest(".plot") : null;
+    if (!plot) return;
+    const idx = Number(plot.dataset.i);
+    if (!Number.isNaN(idx) && !dragHandled.has(idx)) {
+      dragHandled.add(idx);
+      clickPlot(idx, false);
+    }
+  });
+  gardenEl.addEventListener("click", (e) => {
+    unlockAudio();
+    if (dragVisitedAny) {
+      dragVisitedAny = false;
+      return;
+    }
+    const plot = e.target && e.target.closest ? e.target.closest(".plot") : null;
+    if (!plot) return;
+    const idx = Number(plot.dataset.i);
+    if (!Number.isNaN(idx)) clickPlot(idx, true);
+  });
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerup", () => { isDragging = false; dragHandled.clear(); });
+  window.addEventListener("pointercancel", () => { isDragging = false; dragHandled.clear(); });
+}
+
+document.querySelectorAll("#tools .tool").forEach(b => {
+  b.onclick = () => { unlockAudio(); tool = b.dataset.tool; syncTools(); };
+});
+
+const gToggleBtn = document.getElementById("goldenToggleBtn");
+if (gToggleBtn) {
+  gToggleBtn.onclick = () => {
+    unlockAudio();
+    const txt = t();
+    if (S.goldenSeeds <= 0) {
+      useGoldenSeed = false;
+      toast(txt.toasts.goldenNoStock);
+    } else {
+      useGoldenSeed = !useGoldenSeed;
+      toast(useGoldenSeed ? txt.toasts.goldenToggleOn : txt.toasts.goldenToggleOff);
+    }
+    renderSeeds();
+  };
+}
+
+const chestBtn = document.getElementById("chest");
+if (chestBtn) {
+  chestBtn.onclick = () => {
+    unlockAudio();
+    chestBtn.classList.remove("show");
+    const txt = t();
+    const r = Math.random();
+    if (r < 0.4) {
+      addEarnedCoins(50);
+      toast(txt.toasts.chestCoins);
+    } else if (r < 0.7) {
+      S.fert += 2;
+      toast(txt.toasts.chestFert);
+    } else {
+      S.goldenSeeds++;
+      toast(txt.toasts.chestGold);
+    }
+    sfx("gold");
+    checkQuests();
+    save();
+    renderAll();
+  };
+}
+
+const langBtn = document.getElementById("langBtn");
+if (langBtn) {
+  langBtn.onclick = () => {
+    unlockAudio();
+    S.lang = S.lang === "vi" ? "en" : "vi";
+    plotCache.fill("");
+    save();
+    renderAll();
+  };
+}
+
+const soundBtn = document.getElementById("soundBtn");
+if (soundBtn) {
+  soundBtn.onclick = () => { unlockAudio(); S.soundOn = !S.soundOn; save(); renderStaticTexts(); };
+}
+
+const musicBtn = document.getElementById("musicBtn");
+if (musicBtn) {
+  musicBtn.onclick = () => { unlockAudio(); S.musicOn = !S.musicOn; save(); renderStaticTexts(); };
+}
+
+const pauseBtn = document.getElementById("pauseBtn");
+if (pauseBtn) {
+  pauseBtn.onclick = () => {
+    unlockAudio();
+    paused = !paused;
+    if (!paused) lastTick = Date.now();
+    renderStaticTexts();
+    toast(paused ? t().toasts.pauseOn : t().toasts.pauseOff);
+  };
+}
+
+const helpBtn = document.getElementById("helpBtn");
+if (helpBtn) {
+  helpBtn.onclick = () => { unlockAudio(); showModal(t().helpModal); };
+}
+
+const restartBtn = document.getElementById("restartBtn");
+if (restartBtn) {
+  restartBtn.onclick = () => {
+    unlockAudio();
+    if (typeof confirm === "function" && !confirm(t().toasts.resetConfirm)) return;
+    clearQuestTimers();
+    const keepLang = S.lang;
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    S = defaultState();
+    S.lang = keepLang;
+    S.seenHelp = true;
+    makeQuests(true);
+    selectedSeed = "carrot";
+    tool = "smart";
+    useGoldenSeed = false;
+    combo = 0;
+    lastHarvestAt = 0;
+    paused = false;
+    lastTick = Date.now();
+    plotCache.fill("");
+    save();
+    renderAll();
+    toast(t().toasts.resetDone);
+  };
+}
+
+function handleKeydown(e) {
+  unlockAudio();
+  if (e.key === "Escape" && overlayEl && overlayEl.style.display === "flex") {
+    closeModal();
+    return;
+  }
+  if (e.key === "p" || e.key === "P") {
+    if (pauseBtn) pauseBtn.click();
+    return;
+  }
+  const modalOpen = overlayEl && overlayEl.style.display === "flex";
+  if (paused || modalOpen) return;
+
+  if (e.key >= "1" && e.key <= "6") {
+    const k = CROP_KEYS[Number(e.key) - 1];
+    if (k && CROPS[k].lv <= S.level) {
+      selectedSeed = k;
+      if (tool !== "smart" && tool !== "plant") tool = "plant";
+      syncTools();
+      renderSeeds();
+    } else if (k) {
+      toast(t().toasts.needLevel(CROPS[k].lv, t().crops[k]));
+    }
+    return;
+  }
+
+  if (e.code === "Space") {
+    if (typeof e.preventDefault === "function") e.preventDefault();
+    let bestIdx = -1, minWater = 100;
+    S.plots.forEach((p, idx) => {
+      if (p.crop && !p.withered && p.progress < 1 && p.water < minWater) {
+        minWater = p.water;
+        bestIdx = idx;
+      }
+    });
+    if (bestIdx >= 0) {
+      waterPlotArea(bestIdx, false);
+    } else {
+      toast(t().toasts.noDryCrop);
+    }
+    return;
+  }
+
+  if (e.key === "h" || e.key === "H") {
+    let count = 0, total = 0;
+    S.plots.forEach((p, idx) => {
+      if (p.crop && !p.withered && p.progress >= 1) {
+        const earned = harvestPlot(idx, true, true);
+        if (earned > 0) {
+          count++;
+          total += earned;
+        }
+      }
+    });
+    if (count > 0) {
+      sfx("coin", Math.min(8, count - 1));
+      toast(t().toasts.harvestBatch(count, total));
+      checkQuests();
+      save();
+      renderAll();
+    } else {
+      toast(t().toasts.noReadyCrop);
+    }
+  }
+}
+
+document.addEventListener("keydown", handleKeydown);
+
+load();
+initGardenDOM();
+renderAll();
+startMusic();
+if (!S.seenHelp) {
+  S.seenHelp = true;
+  save();
+  showModal(t().helpModal);
+}
+</script>
+</body>
+</html>
