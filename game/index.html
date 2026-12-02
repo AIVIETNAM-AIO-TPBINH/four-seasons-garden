@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vườn Bốn Mùa — Four Seasons Garden</title>
+<style>
+/* ============ Vườn Bốn Mùa — Four Seasons Garden ============
+   Một file duy nhất: HTML + CSS + JS. Không dùng tài nguyên ngoài.
+   Giao diện tiếng Việt, chuyển được sang tiếng Anh.
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --card: rgba(255, 255, 255, 0.92);
+  --card-soft: rgba(255, 255, 255, 0.75);
+  --ink: #2d3a24;
+  --ink-soft: #5c6b52;
+  --green: #4caf50;
+  --green-dark: #2e7d32;
+  --gold: #f9a825;
+  --gold-soft: #ffecb3;
+  --soil: #8d6e63;
+  --soil-dark: #6d4c41;
+  --soil-light: #a1887f;
+  --blue: #29b6f6;
+  --red: #ef5350;
+  --radius: 14px;
+  --shadow: 0 4px 14px rgba(46, 60, 30, 0.18);
+}
+html, body { min-height: 100%; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, #b7e4a8 0%, #dff3c9 45%, #f3f9e6 100%);
+  background-attachment: fixed;
+  transition: background 1.2s ease;
+  overflow-x: hidden;
+}
+/* Bốn mùa thay màu nền toàn trang */
+body.season-spring { background: linear-gradient(180deg, #a5d6a7 0%, #dcedc8 45%, #f1f8e9 100%); }
+body.season-summer { background: linear-gradient(180deg, #81d4fa 0%, #fff9c4 45%, #fffde7 100%); }
+body.season-autumn { background: linear-gradient(180deg, #ffcc80 0%, #ffe0b2 45%, #fff3e0 100%); }
+body.season-winter { background: linear-gradient(180deg, #b3d9f2 0%, #e3f2fd 45%, #f5fbff 100%); }
+
+#app { max-width: 1060px; margin: 0 auto; padding: 12px 12px 40px; position: relative; z-index: 2; }
+
+/* ---------- Header ---------- */
+header {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 10px 14px; margin-bottom: 12px;
+}
+.title-block h1 { font-size: 26px; line-height: 1.1; letter-spacing: 0.2px; }
+.title-block .subtitle { font-size: 12px; color: var(--ink-soft); letter-spacing: 1.5px; text-transform: uppercase; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; justify-content: center; }
+.stat {
+  display: flex; align-items: center; gap: 6px;
+  background: #f1f8e9; border: 1px solid #dcedc8; border-radius: 999px;
+  padding: 6px 12px; font-weight: 700; font-size: 15px; white-space: nowrap;
+}
+.stat.coins { background: #fff8e1; border-color: #ffe082; color: #8d6e00; }
+.stat.level { background: #ede7f6; border-color: #d1c4e9; color: #4527a0; }
+.stat .xpbar {
+  width: 70px; height: 8px; background: #d1c4e9; border-radius: 99px; overflow: hidden;
+}
+.stat .xpbar #xpfill { height: 100%; width: 0%; background: linear-gradient(90deg, #7e57c2, #5e35b1); transition: width 0.4s ease; }
+.top-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+.icon-btn {
+  min-width: 42px; min-height: 42px; border: none; border-radius: 10px; cursor: pointer;
+  background: #e8f5e9; font-size: 19px; box-shadow: var(--shadow);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 0.12s ease, background 0.2s ease;
+}
+.icon-btn:hover { transform: translateY(-2px); background: #c8e6c9; }
+.icon-btn.off { opacity: 0.45; filter: grayscale(0.8); }
+.icon-btn.text { font-size: 14px; font-weight: 800; padding: 0 10px; color: var(--green-dark); }
+
+/* ---------- Khu vườn ---------- */
+#gardenWrap { position: relative; }
+#garden {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  background: var(--card-soft); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 12px;
+}
+.plot {
+  position: relative; aspect-ratio: 1 / 1; border: none; cursor: pointer;
+  border-radius: 12px; overflow: hidden;
+  background: linear-gradient(160deg, var(--soil-light) 0%, var(--soil) 55%, var(--soil-dark) 100%);
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,0.18), inset 0 3px 0 rgba(255,255,255,0.18);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: transform 0.12s ease, box-shadow 0.2s ease;
+  font-family: inherit;
+}
+.plot:hover { transform: translateY(-2px) scale(1.03); }
+.plot:active { transform: scale(0.96); }
+.plot .crop-emoji { font-size: clamp(26px, 5.5vw, 46px); line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3)); }
+.plot .crop-emoji.small { font-size: clamp(20px, 4vw, 32px); opacity: 0.9; }
+.plot .soil-emoji { font-size: clamp(20px, 4vw, 30px); opacity: 0.55; }
+.plot .mini-bars { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; flex-direction: column; gap: 3px; }
+.plot .bar { height: 6px; border-radius: 99px; background: rgba(0,0,0,0.28); overflow: hidden; }
+.plot .bar > i { display: block; height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+.plot .bar.growth > i { background: linear-gradient(90deg, #9ccc65, #43a047); }
+.plot .bar.water > i { background: linear-gradient(90deg, #4fc3f7, #0288d1); }
+.plot .pct { position: absolute; top: 4px; right: 6px; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
+.plot .badge {
+  position: absolute; top: 4px; left: 5px; font-size: 17px; line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4)); animation: wiggle 1s ease-in-out infinite;
+}
+.plot .gold-star { position: absolute; top: 22px; right: 5px; font-size: 15px; animation: sparkle 1.2s ease-in-out infinite; }
+.plot .fert-mark { position: absolute; bottom: 20px; right: 5px; font-size: 13px; }
+.plot.ready {
+  box-shadow: inset 0 -4px 0 rgba(0,0,0,0.18), 0 0 0 3px var(--gold), 0 0 18px 4px rgba(249, 168, 37, 0.75);
+  animation: glowPulse 1.1s ease-in-out infinite;
+}
+.plot.ready .crop-emoji { animation: bob 0.9s ease-in-out infinite; }
+.plot.dry { filter: saturate(0.75); }
+.plot.dry::after {
+  content: "💧"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-size: 22px; opacity: 0.85; animation: drip 1.4s ease-in-out infinite;
+}
+.plot.wilted { filter: grayscale(0.9) brightness(0.85); }
+.plot.has-pest { box-shadow: inset 0 0 0 3px var(--red); }
+.plot.has-weed { box-shadow: inset 0 0 0 3px #7cb342; }
+@keyframes glowPulse { 0%,100% { box-shadow: inset 0 -4px 0 rgba(0,0,0,0.18), 0 0 0 3px var(--gold), 0 0 12px 3px rgba(249,168,37,0.55);} 50% { box-shadow: inset 0 -4px 0 rgba(0,0,0,0.18), 0 0 0 3px var(--gold), 0 0 24px 8px rgba(249,168,37,0.9);} }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes wiggle { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+@keyframes sparkle { 0%,100% { transform: scale(1) rotate(0deg); opacity: 1; } 50% { transform: scale(1.35) rotate(25deg); opacity: 0.75; } }
+@keyframes drip { 0%,100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -62%) scale(1.15); } }
+@keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -70px); } }
+@keyframes chestBounce { 0%,100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-12px) scale(1.08); } 60% { transform: translateY(0) scale(1); } }
+
+/* ---------- Bảng điều khiển ---------- */
+#controls { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+#seedBar {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+}
+.seed-card {
+  border: 2px solid transparent; background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 8px 4px 7px; cursor: pointer; text-align: center;
+  font-family: inherit; transition: transform 0.12s ease, border-color 0.15s ease, background 0.2s ease;
+  position: relative;
+}
+.seed-card:hover { transform: translateY(-2px); }
+.seed-card.selected { border-color: var(--green); background: #e8f5e9; transform: translateY(-2px); box-shadow: 0 0 0 2px var(--green), var(--shadow); }
+.seed-card.locked { opacity: 0.55; cursor: not-allowed; }
+.seed-card .s-emoji { font-size: 30px; line-height: 1.1; }
+.seed-card .s-name { font-size: 12px; font-weight: 800; margin-top: 2px; }
+.seed-card .s-meta { font-size: 11px; color: var(--ink-soft); line-height: 1.35; }
+.seed-card .s-key {
+  position: absolute; top: 4px; left: 6px; font-size: 10px; font-weight: 800; color: #fff;
+  background: var(--green-dark); border-radius: 5px; padding: 1px 5px;
+}
+.seed-card .s-lock { position: absolute; top: 4px; right: 6px; font-size: 13px; }
+.seed-card .s-bonus { font-size: 10px; font-weight: 800; color: #b26a00; }
+
+#toolBar, #actionBar { display: flex; gap: 8px; flex-wrap: wrap; }
+.tool-btn, .action-btn {
+  flex: 1; min-height: 48px; border: none; border-radius: 12px; cursor: pointer;
+  font-family: inherit; font-size: 15px; font-weight: 800; color: #fff;
+  box-shadow: var(--shadow); transition: transform 0.12s ease, filter 0.15s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 10px;
+}
+.tool-btn:hover, .action-btn:hover { transform: translateY(-2px); filter: brightness(1.07); }
+.tool-btn:active, .action-btn:active { transform: scale(0.97); }
+.tool-btn.selected { outline: 3px solid #fff; outline-offset: -3px; box-shadow: 0 0 0 5px rgba(46,125,50,0.55), var(--shadow); }
+.tool-btn.water { background: linear-gradient(160deg, #4fc3f7, #0288d1); }
+.tool-btn.harvest { background: linear-gradient(160deg, #ffb74d, #f57c00); }
+.tool-btn.shovel { background: linear-gradient(160deg, #a1887f, #5d4037); }
+.tool-btn.fertilizer { background: linear-gradient(160deg, #aed581, #558b2f); }
+.action-btn.shop { background: linear-gradient(160deg, #ba68c8, #7b1fa2); }
+.action-btn.quests { background: linear-gradient(160deg, #4db6ac, #00695c); }
+.action-btn.achievements { background: linear-gradient(160deg, #ffd54f, #ff8f00); color: #5d4037; }
+.tool-btn:disabled, .action-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.tool-btn .count, .action-btn .count {
+  background: rgba(255,255,255,0.9); color: var(--ink); border-radius: 99px;
+  font-size: 12px; padding: 1px 8px; font-weight: 800;
+}
+
+/* Dải nhiệm vụ thu nhỏ */
+#questStrip { display: flex; flex-direction: column; gap: 6px; }
+.quest-chip {
+  background: var(--card); border-radius: 10px; box-shadow: var(--shadow);
+  padding: 7px 10px; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer;
+}
+.quest-chip .q-text { flex: 1; font-weight: 600; }
+.quest-chip .q-prog { font-weight: 800; color: var(--green-dark); white-space: nowrap; }
+.quest-chip .q-bar { width: 90px; height: 8px; background: #e0e0e0; border-radius: 99px; overflow: hidden; }
+.quest-chip .q-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #66bb6a, #2e7d32); }
+.quest-chip.done { background: #e8f5e9; }
+.quest-chip.done .q-text { color: var(--green-dark); }
+
+/* Nhật ký */
+#log {
+  background: var(--card-soft); border-radius: 10px; box-shadow: var(--shadow);
+  padding: 8px 12px; font-size: 13px; color: var(--ink-soft); min-height: 36px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+#log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Rương bí ẩn */
+#chestSlot { position: absolute; top: -8px; right: 8px; z-index: 5; }
+#chestBtn {
+  border: none; background: none; cursor: pointer; font-size: 44px; line-height: 1;
+  animation: chestBounce 1.2s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.35));
+}
+#chestBtn:hover { transform: scale(1.15); }
+
+/* ---------- Cửa sổ bật (modal) ---------- */
+#modalOverlay {
+  position: fixed; inset: 0; background: rgba(30, 45, 20, 0.55); z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  backdrop-filter: blur(2px);
+}
+#modalOverlay.hidden { display: none; }
+#modalBox {
+  background: #fffef8; border-radius: 18px; box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+  max-width: 560px; width: 100%; max-height: 86vh; overflow-y: auto; padding: 20px;
+  animation: popIn 0.25s ease;
+}
+@keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#modalBox h2 { font-size: 22px; margin-bottom: 4px; }
+#modalBox .modal-sub { color: var(--ink-soft); font-size: 13px; margin-bottom: 14px; }
+.modal-close {
+  float: right; border: none; background: #efebe9; width: 36px; height: 36px; border-radius: 50%;
+  font-size: 17px; cursor: pointer; line-height: 1;
+}
+.shop-row, .quest-row, .ach-row {
+  display: flex; align-items: center; gap: 10px; padding: 11px 10px;
+  border: 1px solid #e8e8e8; border-radius: 12px; margin-bottom: 8px; background: #fff;
+}
+.shop-row .item-emoji, .quest-row .item-emoji, .ach-row .item-emoji { font-size: 30px; }
+.shop-row .item-info, .quest-row .item-info, .ach-row .item-info { flex: 1; }
+.shop-row .item-name, .quest-row .item-name, .ach-row .item-name { font-weight: 800; font-size: 15px; }
+.shop-row .item-desc, .quest-row .item-desc, .ach-row .item-desc { font-size: 12.5px; color: var(--ink-soft); line-height: 1.4; }
+.buy-btn, .modal-btn {
+  border: none; border-radius: 10px; padding: 10px 14px; cursor: pointer; font-family: inherit;
+  font-weight: 800; font-size: 14px; background: var(--green); color: #fff; box-shadow: var(--shadow);
+  white-space: nowrap;
+}
+.buy-btn:hover, .modal-btn:hover { filter: brightness(1.08); }
+.buy-btn:disabled { background: #bdbdbd; cursor: not-allowed; }
+.buy-btn.owned { background: #78909c; }
+.modal-btn.secondary { background: #eceff1; color: var(--ink); }
+.modal-btn.big { font-size: 17px; padding: 13px 22px; width: 100%; margin-top: 10px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.ach-row.locked { opacity: 0.55; }
+.ach-row.unlocked { background: #fffde7; border-color: #ffe082; }
+.ach-row .ach-reward { font-size: 12px; font-weight: 800; color: #8d6e00; white-space: nowrap; }
+.help-list { font-size: 14px; line-height: 1.75; padding-left: 18px; }
+.help-list li { margin-bottom: 4px; }
+.progress-line { height: 8px; background: #e0e0e0; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+.progress-line > i { display: block; height: 100%; background: linear-gradient(90deg, #66bb6a, #2e7d32); }
+
+/* ---------- Toast + chữ bay ---------- */
+#toasts { position: fixed; right: 14px; bottom: 14px; z-index: 80; display: flex; flex-direction: column; gap: 8px; max-width: min(340px, 86vw); }
+.toast {
+  background: #2e7d32; color: #fff; border-radius: 12px; box-shadow: 0 8px 22px rgba(0,0,0,0.3);
+  padding: 11px 14px; font-size: 14px; animation: slideIn 0.3s ease; display: flex; gap: 9px; align-items: flex-start;
+}
+.toast.gold { background: #f9a825; color: #4e342e; }
+.toast.blue { background: #0277bd; }
+.toast .t-emoji { font-size: 22px; line-height: 1; }
+.toast .t-title { font-weight: 800; }
+.toast .t-msg { font-size: 12.5px; opacity: 0.92; line-height: 1.4; }
+.toast.out { opacity: 0; transform: translateX(20px); transition: opacity 0.4s ease, transform 0.4s ease; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+#floaters { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: visible; }
+.floater {
+  position: absolute; transform: translate(-50%, 0); font-weight: 900; font-size: 17px; color: #f9a825;
+  text-shadow: 0 1px 0 #fff, 0 2px 4px rgba(0,0,0,0.35); animation: floatUp 1.1s ease-out forwards; white-space: nowrap;
+}
+.floater.green { color: #2e7d32; }
+.floater.blue { color: #0277bd; }
+
+/* ---------- Hiệu ứng thời tiết ---------- */
+#weatherFx { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.fx-drop {
+  position: absolute; top: -30px; width: 2px; height: 22px; border-radius: 2px;
+  background: linear-gradient(180deg, rgba(33,150,243,0), rgba(33,150,243,0.75));
+  animation: rainFall linear infinite;
+}
+@keyframes rainFall { from { transform: translateY(-30px); } to { transform: translateY(105vh); } }
+.fx-leaf, .fx-snow {
+  position: absolute; top: -30px; border-radius: 50%;
+  animation: driftDown linear infinite;
+}
+.fx-leaf { width: 14px; height: 14px; background: #ff8f00; opacity: 0.85; border-radius: 60% 0 60% 0; }
+.fx-snow { width: 9px; height: 9px; background: #ffffff; opacity: 0.95; box-shadow: 0 0 6px rgba(255,255,255,0.9); }
+@keyframes driftDown {
+  0% { transform: translate(0, -30px) rotate(0deg); }
+  25% { transform: translate(24px, 26vh) rotate(120deg); }
+  50% { transform: translate(-14px, 52vh) rotate(240deg); }
+  75% { transform: translate(18px, 78vh) rotate(330deg); }
+  100% { transform: translate(0, 105vh) rotate(360deg); }
+}
+.cloud-band { position: absolute; top: 0; left: 0; right: 0; height: 100%; background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0)); }
+
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 760px) {
+  .title-block h1 { font-size: 21px; }
+  .stat { font-size: 13px; padding: 5px 9px; }
+  .stat .xpbar { width: 48px; }
+  #garden { grid-template-columns: repeat(6, 1fr); gap: 5px; padding: 8px; }
+  #seedBar { grid-template-columns: repeat(3, 1fr); }
+  .seed-card .s-emoji { font-size: 26px; }
+  .tool-btn, .action-btn { font-size: 13.5px; min-height: 46px; }
+  #modalBox { padding: 16px; }
+}
+@media (max-width: 420px) {
+  #app { padding: 8px 8px 32px; }
+  .title-block h1 { font-size: 19px; }
+  .icon-btn { min-width: 38px; min-height: 38px; font-size: 17px; }
+  .plot .crop-emoji { font-size: 24px; }
+}
+</style>
+</head>
+
+<body class="season-spring">
+<div id="weatherFx"></div>
+<div id="app">
+  <header>
+    <div class="title-block">
+      <h1>🌱 <span data-i18n="title">Vườn Bốn Mùa</span></h1>
+      <div class="subtitle">Four Seasons Garden</div>
+    </div>
+    <div class="stats">
+      <div class="stat coins">🪙 <span id="coins">80</span></div>
+      <div class="stat level">⭐ <span id="levelText">Cấp 1</span><div class="xpbar"><div id="xpfill"></div></div></div>
+      <div class="stat day">📅 <span id="dayText">Ngày 1</span></div>
+      <div class="stat season"><span id="seasonEmoji">🌸</span> <span id="seasonText">Xuân</span></div>
+      <div class="stat weather"><span id="weatherEmoji">☀️</span> <span id="weatherText">Nắng</span></div>
+    </div>
+    <div class="top-buttons">
+      <button class="icon-btn" id="btnSound" title="Âm thanh">🔊</button>
+      <button class="icon-btn" id="btnMusic" title="Nhạc nền">🎵</button>
+      <button class="icon-btn text" id="btnLang" title="Ngôn ngữ">EN</button>
+      <button class="icon-btn" id="btnHelp" title="Hướng dẫn">❓</button>
+      <button class="icon-btn" id="btnPause" title="Tạm dừng">⏸</button>
+      <button class="icon-btn" id="btnReset" title="Chơi lại">↺</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="gardenWrap">
+      <div id="chestSlot"></div>
+      <div id="garden"></div>
+      <div id="floaters"></div>
+    </section>
+
+    <section id="controls">
+      <div id="seedBar"></div>
+      <div id="toolBar">
+        <button class="tool-btn water" id="toolWater">💧 <span data-i18n="toolWater">Tưới nước</span></button>
+        <button class="tool-btn harvest" id="toolHarvest">🧺 <span data-i18n="toolHarvest">Thu hoạch</span></button>
+        <button class="tool-btn fertilizer" id="toolFertilizer">🌱 <span data-i18n="toolFertilizer">Phân bón</span> <span class="count" id="fertCount">0</span></button>
+        <button class="tool-btn shovel" id="toolShovel">🪏 <span data-i18n="toolShovel">Xẻng dọn</span></button>
+      </div>
+      <div id="actionBar">
+        <button class="action-btn shop" id="btnShop">🛒 <span data-i18n="shop">Cửa hàng</span></button>
+        <button class="action-btn quests" id="btnQuests">🎯 <span data-i18n="quests">Nhiệm vụ</span> <span class="count" id="questBadge">0/3</span></button>
+        <button class="action-btn achievements" id="btnAchievements">🏆 <span data-i18n="achievements">Thành tựu</span> <span class="count" id="achBadge">0</span></button>
+      </div>
+      <div id="questStrip"></div>
+      <div id="log"></div>
+    </section>
+  </main>
+</div>
+
+<div id="modalOverlay" class="hidden"><div id="modalBox"></div></div>
+<div id="toasts"></div>
+
+<script>
+"use strict";
+/* ==========================================================================
+   VƯỜN BỐN MÙA — FOUR SEASONS GARDEN
+   Game làm vườn hoàn chỉnh trong 1 file.
+   Luật chơi: gieo hạt → tưới nước → diệt sâu, nhổ cỏ → thu hoạch → bán lấy xu
+   → mua đồ ở cửa hàng → lên cấp mở cây hiếm → đổi mùa mỗi 3 ngày.
+   ========================================================================== */
+
+/* ---------------- Ngôn ngữ / Language ---------------- */
+const I18N = {
+  vi: {
+    title: "Vườn Bốn Mùa",
+    toolWater: "Tưới nước", toolHarvest: "Thu hoạch", toolFertilizer: "Phân bón", toolShovel: "Xẻng dọn",
+    shop: "Cửa hàng", quests: "Nhiệm vụ", achievements: "Thành tựu",
+    level: "Cấp", day: "Ngày", seasonSpring: "Xuân", seasonSummer: "Hè", seasonAutumn: "Thu", seasonWinter: "Đông",
+    weatherSunny: "Nắng", weatherCloudy: "Nhiều mây", weatherRain: "Mưa", weatherSnow: "Tuyết",
+    coins: "xu", seed: "hạt", sell: "bán", growTime: "giây", unlockAt: "Mở ở cấp",
+    seasonBonus: "Mùa này +30% giá bán!",
+    plantFirst: "Chọn hạt giống rồi bấm vào ô đất trống để gieo.",
+    needCoins: "Không đủ xu!",
+    lockedCrop: "Cây này mở ở cấp ",
+    planted: "Đã gieo ",
+    watered: "Đã tưới nước",
+    needWater: "Cây khô rồi, tưới nước đi!",
+    harvested: "Đã thu hoạch ",
+    combo: "Combo",
+    pestRemoved: "Đã diệt sâu!",
+    weedRemoved: "Đã nhổ cỏ!",
+    wiltedCleared: "Đã dọn cây héo.",
+    plotEmpty: "Ô đất trống — gieo hạt đi!",
+    notReady: "Cây chưa chín, đợi thêm nhé.",
+    nothingToHarvest: "Chưa có cây nào chín.",
+    driestWatered: "Đã tưới cây khô nhất.",
+    noDryPlant: "Mọi cây đều đủ nước rồi.",
+    fertilized: "Đã bón phân — cây lớn nhanh gấp đôi!",
+    noFertilizer: "Hết phân bón rồi, mua thêm ở Cửa hàng nhé.",
+    chestTitle: "Rương bí ẩn!",
+    chestOpened: "Mở rương được ",
+    questDone: "Hoàn thành nhiệm vụ!",
+    questReward: "Thưởng",
+    levelUp: "Lên cấp!",
+    levelUpMsg: "Đã lên cấp ",
+    achievement: "Thành tựu mới!",
+    seasonChange: "Đã sang mùa ",
+    newDay: "Ngày mới: ngày ",
+    rainStart: "Trời mưa — mọi cây được tưới miễn phí!",
+    snowStart: "Tuyết rơi — mọi cây được tưới miễn phí!",
+    rainEnd: "Trời tạnh mưa.",
+    golden: "Hạt Vàng!",
+    goldenMsg: "Cây Vàng bán gấp 5 lần!",
+    shopTitle: "Cửa hàng", shopSub: "Mua đồ để vườn tốt hơn. Xu hiện có: ",
+    questsTitle: "Nhiệm vụ", questsSub: "Hoàn thành nhiệm vụ để nhận xu và XP. Nhiệm vụ mới tự xoay vòng.",
+    achTitle: "Thành tựu", achSub: "Mở khóa thành tựu để nhận thưởng.",
+    helpTitle: "Cách chơi", pauseTitle: "Tạm dừng", resume: "Tiếp tục chơi",
+    resetConfirm: "Chơi lại từ đầu? Toàn bộ vườn, xu và cấp sẽ mất.",
+    resetDone: "Đã chơi lại từ đầu. Chúc may mắn!",
+    buy: "Mua", owned: "Đã mua", notEnough: "Không đủ xu",
+    close: "Đóng",
+    welcomeTitle: "Chào mừng đến Vườn Bốn Mùa!",
+    welcomeMsg: "Gieo hạt, tưới nước, diệt sâu, thu hoạch và bán lấy xu. Mỗi 3 ngày đổi mùa — cây đúng mùa bán đắt hơn 30%.",
+    startBtn: "Bắt đầu chơi!",
+    howTo: "Gieo hạt → tưới nước → chờ cây chín → thu hoạch → bán lấy xu → mua đồ → lên cấp!",
+    statsLine: "Thu hoạch: {a} • Đã kiếm: {b} xu • Cây đã gieo: {c}",
+    questHarvestCrop: "Thu hoạch {n} {crop}",
+    questHarvestTotal: "Thu hoạch tổng {n} cây",
+    questEarn: "Kiếm tổng {n} xu",
+    questPlant: "Gieo {n} cây",
+    questWater: "Tưới nước {n} lần",
+    questLevel: "Đạt cấp {n}",
+    questGolden: "Thu hoạch {n} cây Vàng",
+    questChest: "Mở {n} rương bí ẩn",
+    questPest: "Diệt {n} con sâu",
+    shopFertilizer: "Phân bón", shopFertilizerDesc: "+1 gói phân. Bón cho 1 cây, cây lớn nhanh gấp đôi.",
+    shopSprinkler: "Vòi sen tự động", shopSprinklerDesc: "Tự tưới nước cho cả vườn, cây không bao giờ khô.",
+    shopScarecrow: "Bù nhìn", shopScarecrowDesc: "Giảm 60% sâu bọ xuất hiện trong vườn.",
+    shopGolden: "Hạt Vàng ×3", shopGoldenDesc: "3 lần gieo tiếp theo chắc chắn là Hạt Vàng (bán gấp 5 lần).",
+    perPack: "gói", each: "cái",
+    emptyPlotHint: "Ô trống",
+    growingHint: "Đang lớn",
+    readyHint: "Đã chín — bấm để thu hoạch!",
+    wiltedHint: "Cây héo — dùng Xẻng dọn đi.",
+    pestHint: "Có sâu! Bấm để diệt.",
+    weedHint: "Có cỏ dại! Bấm để nhổ.",
+    dryHint: "Cây khô — bấm để tưới.",
+    xp: "XP"
+  },
+  en: {
+    title: "Four Seasons Garden",
+    toolWater: "Water", toolHarvest: "Harvest", toolFertilizer: "Fertilizer", toolShovel: "Shovel",
+    shop: "Shop", quests: "Quests", achievements: "Achievements",
+    level: "Level", day: "Day", seasonSpring: "Spring", seasonSummer: "Summer", seasonAutumn: "Autumn", seasonWinter: "Winter",
+    weatherSunny: "Sunny", weatherCloudy: "Cloudy", weatherRain: "Rain", weatherSnow: "Snow",
+    coins: "coins", seed: "seed", sell: "sell", growTime: "s", unlockAt: "Unlocks at level",
+    seasonBonus: "In season: +30% sell price!",
+    plantFirst: "Pick a seed, then tap an empty plot to plant.",
+    needCoins: "Not enough coins!",
+    lockedCrop: "Unlocks at level ",
+    planted: "Planted ",
+    watered: "Watered",
+    needWater: "The plant is dry — water it!",
+    harvested: "Harvested ",
+    combo: "Combo",
+    pestRemoved: "Pest removed!",
+    weedRemoved: "Weed pulled!",
+    wiltedCleared: "Cleared the wilted plant.",
+    plotEmpty: "Empty plot — plant a seed!",
+    notReady: "Not ripe yet, wait a little more.",
+    nothingToHarvest: "No ripe crops yet.",
+    driestWatered: "Watered the driest plant.",
+    noDryPlant: "All plants are watered.",
+    fertilized: "Fertilized — this plant grows twice as fast!",
+    noFertilizer: "Out of fertilizer, buy more in the Shop.",
+    chestTitle: "Mystery Chest!",
+    chestOpened: "Opened a chest: ",
+    questDone: "Quest complete!",
+    questReward: "Reward",
+    levelUp: "Level up!",
+    levelUpMsg: "Reached level ",
+    achievement: "New achievement!",
+    seasonChange: "Season changed to ",
+    newDay: "New day: day ",
+    rainStart: "It's raining — all plants watered for free!",
+    snowStart: "Snowing — all plants watered for free!",
+    rainEnd: "The rain stopped.",
+    golden: "Golden Seed!",
+    goldenMsg: "Golden crops sell for 5x!",
+    shopTitle: "Shop", shopSub: "Buy gear to grow a better garden. Coins: ",
+    questsTitle: "Quests", questsSub: "Finish quests to earn coins and XP. New quests rotate in automatically.",
+    achTitle: "Achievements", achSub: "Unlock achievements to earn rewards.",
+    helpTitle: "How to play", pauseTitle: "Paused", resume: "Resume",
+    resetConfirm: "Start over? Your whole garden, coins and level will be lost.",
+    resetDone: "Fresh start. Good luck!",
+    buy: "Buy", owned: "Owned", notEnough: "Not enough coins",
+    close: "Close",
+    welcomeTitle: "Welcome to Four Seasons Garden!",
+    welcomeMsg: "Plant seeds, water them, fight pests, harvest and sell for coins. Seasons change every 3 days — in-season crops sell for 30% more.",
+    startBtn: "Start playing!",
+    howTo: "Plant → water → wait for ripe crops → harvest → sell → buy gear → level up!",
+    statsLine: "Harvested: {a} • Earned: {b} coins • Planted: {c}",
+    questHarvestCrop: "Harvest {n} {crop}",
+    questHarvestTotal: "Harvest {n} crops in total",
+    questEarn: "Earn {n} coins in total",
+    questPlant: "Plant {n} crops",
+    questWater: "Water {n} times",
+    questLevel: "Reach level {n}",
+    questGolden: "Harvest {n} golden crop",
+    questChest: "Open {n} mystery chests",
+    questPest: "Remove {n} pests",
+    shopFertilizer: "Fertilizer", shopFertilizerDesc: "+1 bag. Feed one plant so it grows twice as fast.",
+    shopSprinkler: "Auto Sprinkler", shopSprinklerDesc: "Waters the whole garden automatically — plants never dry out.",
+    shopScarecrow: "Scarecrow", shopScarecrowDesc: "60% fewer pests in your garden.",
+    shopGolden: "Golden Seeds ×3", shopGoldenDesc: "Your next 3 plantings are guaranteed Golden Seeds (sell for 5x).",
+    perPack: "bag", each: "each",
+    emptyPlotHint: "Empty plot",
+    growingHint: "Growing",
+    readyHint: "Ripe — tap to harvest!",
+    wiltedHint: "Wilted plant — clear it with the Shovel.",
+    pestHint: "Pest! Tap to remove it.",
+    weedHint: "Weed! Tap to pull it.",
+    dryHint: "Dry plant — tap to water.",
+    xp: "XP"
+  }
+};
+let lang = "vi";
+function t(key) {
+  const dict = I18N[lang] || I18N.vi;
+  return dict[key] !== undefined ? dict[key] : (I18N.vi[key] || key);
+}
+function fmt(str, vars) {
+  let out = str;
+  for (const k in vars) out = out.split("{" + k + "}").join(String(vars[k]));
+  return out;
+}
+
+/* ---------------- Dữ liệu cây trồng ---------------- */
+const CROPS = [
+  { id: "carrot",     emoji: "🥕", name: { vi: "Cà rốt",     en: "Carrot" },     level: 1, cost: 5,  sell: 12, time: 20, xp: 10 },
+  { id: "tomato",     emoji: "🍅", name: { vi: "Cà chua",    en: "Tomato" },     level: 1, cost: 8,  sell: 20, time: 30, xp: 15 },
+  { id: "strawberry", emoji: "🍓", name: { vi: "Dâu",        en: "Strawberry" }, level: 2, cost: 12, sell: 30, time: 45, xp: 20 },
+  { id: "sunflower",  emoji: "🌻", name: { vi: "Hướng dương", en: "Sunflower" }, level: 3, cost: 10, sell: 26, time: 38, xp: 18 },
+  { id: "pumpkin",    emoji: "🎃", name: { vi: "Bí ngô",     en: "Pumpkin" },    level: 4, cost: 20, sell: 55, time: 60, xp: 30 },
+  { id: "lavender",   emoji: "🪻", name: { vi: "Oải hương",  en: "Lavender" },   level: 5, cost: 15, sell: 42, time: 50, xp: 25 }
+];
+function cropById(id) { for (let i = 0; i < CROPS.length; i++) if (CROPS[i].id === id) return CROPS[i]; return CROPS[0]; }
+function cropName(crop) { return crop.name[lang] || crop.name.vi; }
+
+/* ---------------- Bốn mùa ---------------- */
+const SEASONS = [
+  { id: "spring", emoji: "🌸", nameKey: "seasonSpring", bonus: "strawberry", rainChance: 0.35, css: "season-spring" },
+  { id: "summer", emoji: "☀️", nameKey: "seasonSummer", bonus: "tomato",     rainChance: 0.15, css: "season-summer" },
+  { id: "autumn", emoji: "🍂", nameKey: "seasonAutumn", bonus: "pumpkin",    rainChance: 0.30, css: "season-autumn" },
+  { id: "winter", emoji: "❄️", nameKey: "seasonWinter", bonus: "lavender",   rainChance: 0.20, css: "season-winter" }
+];
+function seasonOf(day) { return SEASONS[Math.floor((day - 1) / 3) % 4]; }
+function seasonName(season) { return t(season.nameKey); }
+
+/* ---------------- Nhiệm vụ ---------------- */
+const QUEST_DEFS = [
+  { id: "q-carrot5",   type: "harvestCrop", crop: "carrot",     amount: 5,  reward: { coins: 30, xp: 20 } },
+  { id: "q-tomato3",   type: "harvestCrop", crop: "tomato",     amount: 3,  reward: { coins: 40, xp: 25 } },
+  { id: "q-straw5",    type: "harvestCrop", crop: "strawberry", amount: 5,  reward: { coins: 60, xp: 40 } },
+  { id: "q-pumpkin2",  type: "harvestCrop", crop: "pumpkin",    amount: 2,  reward: { coins: 70, xp: 45 } },
+  { id: "q-harvest10", type: "harvestTotal", amount: 10, reward: { coins: 45, xp: 30 } },
+  { id: "q-harvest25", type: "harvestTotal", amount: 25, reward: { coins: 90, xp: 55 } },
+  { id: "q-earn200",   type: "earn", amount: 200, reward: { coins: 50, xp: 30 } },
+  { id: "q-earn500",   type: "earn", amount: 500, reward: { coins: 100, xp: 60 } },
+  { id: "q-plant10",   type: "plant", amount: 10, reward: { coins: 25, xp: 25 } },
+  { id: "q-plant25",   type: "plant", amount: 25, reward: { coins: 60, xp: 40 } },
+  { id: "q-water15",   type: "water", amount: 15, reward: { coins: 20, xp: 20 } },
+  { id: "q-level3",    type: "level", amount: 3, reward: { coins: 60, xp: 40 } },
+  { id: "q-level5",    type: "level", amount: 5, reward: { coins: 120, xp: 70 } },
+  { id: "q-golden1",   type: "golden", amount: 1, reward: { coins: 100, xp: 50 } },
+  { id: "q-chest2",    type: "chest", amount: 2, reward: { coins: 40, xp: 30 } },
+  { id: "q-pest10",    type: "pest", amount: 10, reward: { coins: 35, xp: 25 } }
+];
+function questText(def) {
+  switch (def.type) {
+    case "harvestCrop": return fmt(t("questHarvestCrop"), { n: def.amount, crop: cropName(cropById(def.crop)) });
+    case "harvestTotal": return fmt(t("questHarvestTotal"), { n: def.amount });
+    case "earn": return fmt(t("questEarn"), { n: def.amount });
+    case "plant": return fmt(t("questPlant"), { n: def.amount });
+    case "water": return fmt(t("questWater"), { n: def.amount });
+    case "level": return fmt(t("questLevel"), { n: def.amount });
+    case "golden": return fmt(t("questGolden"), { n: def.amount });
+    case "chest": return fmt(t("questChest"), { n: def.amount });
+    case "pest": return fmt(t("questPest"), { n: def.amount });
+  }
+  return def.id;
+}
+
+/* ---------------- Thành tựu ---------------- */
+const ACHIEVEMENTS = [
+  { id: "first-harvest", emoji: "🌱", name: { vi: "Vụ đầu tiên", en: "First Harvest" }, desc: { vi: "Thu hoạch cây đầu tiên", en: "Harvest your first crop" }, reward: { coins: 30, xp: 10 }, check: (s) => s.stats.harvested >= 1 },
+  { id: "harvest-10", emoji: "🧺", name: { vi: "Nông dân tập sự", en: "Apprentice Farmer" }, desc: { vi: "Thu hoạch 10 cây", en: "Harvest 10 crops" }, reward: { coins: 40, xp: 25 }, check: (s) => s.stats.harvested >= 10 },
+  { id: "harvest-50", emoji: "🌾", name: { vi: "Bội thu", en: "Bountiful" }, desc: { vi: "Thu hoạch 50 cây", en: "Harvest 50 crops" }, reward: { coins: 120, xp: 60 }, check: (s) => s.stats.harvested >= 50 },
+  { id: "harvest-150", emoji: "👑", name: { vi: "Vua mùa màng", en: "Harvest King" }, desc: { vi: "Thu hoạch 150 cây", en: "Harvest 150 crops" }, reward: { coins: 250, xp: 120 }, check: (s) => s.stats.harvested >= 150 },
+  { id: "earn-1000", emoji: "💰", name: { vi: "Tay hái ra tiền", en: "Money Grower" }, desc: { vi: "Kiếm tổng 1.000 xu", en: "Earn 1,000 coins in total" }, reward: { coins: 100, xp: 50 }, check: (s) => s.stats.earned >= 1000 },
+  { id: "golden-one", emoji: "✨", name: { vi: "Vàng óng", en: "Golden Touch" }, desc: { vi: "Thu hoạch 1 cây Vàng", en: "Harvest 1 golden crop" }, reward: { coins: 80, xp: 40 }, check: (s) => s.stats.goldenHarvested >= 1 },
+  { id: "all-crops", emoji: "🌈", name: { vi: "Vườn đa dạng", en: "Full Variety" }, desc: { vi: "Gieo đủ 6 loại cây", en: "Plant all 6 crop types" }, reward: { coins: 90, xp: 50 }, check: (s) => Object.keys(s.stats.plantedTypes).length >= 6 },
+  { id: "level-5", emoji: "⭐", name: { vi: "Nông dân giỏi", en: "Skilled Farmer" }, desc: { vi: "Đạt cấp 5", en: "Reach level 5" }, reward: { coins: 100, xp: 0 }, check: (s) => s.level >= 5 },
+  { id: "level-10", emoji: "🏅", name: { vi: "Bậc thầy làm vườn", en: "Master Gardener" }, desc: { vi: "Đạt cấp 10", en: "Reach level 10" }, reward: { coins: 300, xp: 0 }, check: (s) => s.level >= 10 },
+  { id: "four-seasons", emoji: "🍃", name: { vi: "Trải bốn mùa", en: "Four Seasons" }, desc: { vi: "Trải qua cả 4 mùa", en: "Live through all 4 seasons" }, reward: { coins: 150, xp: 80 }, check: (s) => s.stats.seasonsSeen.length >= 4 },
+  { id: "chest-3", emoji: "🎁", name: { vi: "Thợ săn rương", en: "Chest Hunter" }, desc: { vi: "Mở 3 rương bí ẩn", en: "Open 3 mystery chests" }, reward: { coins: 70, xp: 40 }, check: (s) => s.stats.chestsOpened >= 3 },
+  { id: "quest-5", emoji: "🎯", name: { vi: "Siêng năng", en: "Diligent" }, desc: { vi: "Hoàn thành 5 nhiệm vụ", en: "Complete 5 quests" }, reward: { coins: 80, xp: 50 }, check: (s) => s.stats.questsDone >= 5 },
+  { id: "pest-20", emoji: "🐛", name: { vi: "Vệ sĩ khu vườn", en: "Garden Guard" }, desc: { vi: "Diệt 20 con sâu", en: "Remove 20 pests" }, reward: { coins: 60, xp: 35 }, check: (s) => s.stats.pestsRemoved >= 20 }
+];
+function achName(a) { return a.name[lang] || a.name.vi; }
+function achDesc(a) { return a.desc[lang] || a.desc.vi; }
+
+/* ---------------- Cửa hàng ---------------- */
+const SHOP_ITEMS = [
+  { id: "fertilizer", emoji: "🌱", price: 15, repeatable: true, nameKey: "shopFertilizer", descKey: "shopFertilizerDesc" },
+  { id: "sprinkler", emoji: "💦", price: 150, repeatable: false, nameKey: "shopSprinkler", descKey: "shopSprinklerDesc" },
+  { id: "scarecrow", emoji: "🧑‍🌾", price: 120, repeatable: false, nameKey: "shopScarecrow", descKey: "shopScarecrowDesc" },
+  { id: "golden", emoji: "✨", price: 50, repeatable: true, nameKey: "shopGolden", descKey: "shopGoldenDesc" }
+];
+
+/* ---------------- Trạng thái game ---------------- */
+const SAVE_KEY = "vuonBonMuaSaveV1";
+const DAY_LEN = 75;          // 75 giây = 1 ngày trong game
+const DAYS_PER_SEASON = 3;   // mỗi 3 ngày đổi mùa
+const PLOT_COUNT = 24;
+const GOLDEN_CHANCE = 0.04;  // 4% gieo ra Hạt Vàng
+const PEST_RATE = 22;        // tỉ lệ sâu: mỗi ô mỗi giây có cơ hội 1/22
+const WEED_RATE = 28;        // tỉ lệ cỏ dại: mỗi ô mỗi giây có cơ hội 1/28
+const WILT_AFTER = 25;       // sâu/cỏ để quá 25 giây thì cây héo
+const WATER_DRAIN = 1.4;     // nước cạn dần: 100 điểm nước hết sau ~70 giây
+const COMBO_WINDOW = 8000;   // 8 giây giữa 2 lần thu hoạch để giữ combo
+
+function freshPlot() {
+  return { crop: null, growth: 0, water: 0, pest: false, weed: false, pestTime: 0, weedTime: 0, wilted: false, golden: false, fertilized: false };
+}
+function freshState() {
+  const plots = [];
+  for (let i = 0; i < PLOT_COUNT; i++) plots.push(freshPlot());
+  return {
+    version: 1,
+    coins: 80,
+    xp: 0,
+    level: 1,
+    day: 1,
+    dayTime: 0,
+    weather: "sunny",
+    plots: plots,
+    inventory: { fertilizer: 1, sprinkler: false, scarecrow: false, goldenBoost: 0 },
+    quests: [],
+    questUsed: [],
+    achievements: [],
+    stats: {
+      harvested: 0, earned: 0, planted: 0, watered: 0,
+      goldenHarvested: 0, pestsRemoved: 0, weedsRemoved: 0,
+      chestsOpened: 0, questsDone: 0,
+      harvestedByCrop: {}, plantedTypes: {}, seasonsSeen: ["spring"]
+    },
+    combo: 0,
+    lastHarvestAt: 0,
+    chest: null,
+    chestTimer: 50,
+    seenIntro: false,
+    soundOn: true,
+    musicOn: true
+  };
+}
+let S = freshState();
+let selectedSeed = "carrot";
+let currentTool = "seed";   // seed | water | harvest | shovel | fertilizer
+let paused = false;
+let lastTick = 0;
+let saveTimer = 0;
+
+function save() {
+  try {
+    S.lang = lang;
+    localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+  } catch (e) { /* bộ nhớ đầy hoặc bị chặn: game vẫn chạy, chỉ không lưu được */ }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (!data || !data.plots || data.plots.length !== PLOT_COUNT) return null;
+    const base = freshState();
+    const merged = Object.assign(base, data);
+    merged.stats = Object.assign(base.stats, data.stats || {});
+    merged.inventory = Object.assign(base.inventory, data.inventory || {});
+    if (!merged.stats.harvestedByCrop) merged.stats.harvestedByCrop = {};
+    if (!merged.stats.plantedTypes) merged.stats.plantedTypes = {};
+    if (!merged.stats.seasonsSeen) merged.stats.seasonsSeen = ["spring"];
+    return merged;
+  } catch (e) { return null; }
+}
+
+/* ---------------- Âm thanh (WebAudio, không file ngoài) ---------------- */
+let audioCtx = null;
+let musicTimer = null;
+let musicStep = 0;
+const MELODY = [523, 587, 659, 784, 880, 784, 659, 587, 523, 659, 784, 880, 1047, 880, 784, 659];
+const BASS = [131, 131, 175, 196, 175, 131, 110, 98];
+
+function ac() {
+  if (typeof window === "undefined") return null;
+  try {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  } catch (e) { return null; }
+}
+function beep(freq, dur, type, vol, delay) {
+  if (!S.soundOn) return;
+  const ctx = ac();
+  if (!ctx) return;
+  const t0 = ctx.currentTime + (delay || 0);
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freq, t0);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.05);
+}
+function sfx(name) {
+  if (!S.soundOn) return;
+  switch (name) {
+    case "plant": beep(420, 0.12, "triangle", 0.12); beep(620, 0.1, "triangle", 0.09, 0.07); break;
+    case "water": beep(300, 0.25, "sine", 0.1); beep(240, 0.3, "sine", 0.08, 0.08); break;
+    case "harvest": beep(660, 0.1, "triangle", 0.12); beep(880, 0.12, "triangle", 0.12, 0.08); beep(1100, 0.14, "triangle", 0.1, 0.16); break;
+    case "coin": beep(988, 0.09, "square", 0.06); beep(1319, 0.14, "square", 0.05, 0.07); break;
+    case "error": beep(180, 0.18, "sawtooth", 0.08); break;
+    case "pest": beep(220, 0.08, "square", 0.07); beep(180, 0.08, "square", 0.07, 0.07); break;
+    case "chest": beep(523, 0.1, "triangle", 0.12); beep(659, 0.1, "triangle", 0.12, 0.09); beep(784, 0.12, "triangle", 0.12, 0.18); beep(1047, 0.2, "triangle", 0.12, 0.27); break;
+    case "levelup": [523, 659, 784, 1047, 1319].forEach((f, i) => beep(f, 0.16, "triangle", 0.12, i * 0.09)); break;
+    case "quest": beep(784, 0.12, "triangle", 0.12); beep(1047, 0.2, "triangle", 0.1, 0.1); break;
+    case "season": [392, 523, 659, 784].forEach((f, i) => beep(f, 0.18, "sine", 0.1, i * 0.12)); break;
+    case "golden": beep(1319, 0.1, "sine", 0.12); beep(1568, 0.12, "sine", 0.12, 0.08); beep(2093, 0.22, "sine", 0.1, 0.16); break;
+    case "click": beep(500, 0.06, "triangle", 0.07); break;
+    default: beep(440, 0.08, "sine", 0.08);
+  }
+}
+function startMusic() {
+  if (musicTimer) return;
+  musicTimer = setInterval(() => {
+    if (!S.musicOn || paused) return;
+    const ctx = ac();
+    if (!ctx) return;
+    const note = MELODY[musicStep % MELODY.length];
+    const bass = BASS[Math.floor(musicStep / 2) % BASS.length];
+    const t0 = ctx.currentTime;
+    const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+    o1.type = "sine"; o1.frequency.setValueAtTime(note, t0);
+    g1.gain.setValueAtTime(0.0001, t0);
+    g1.gain.exponentialRampToValueAtTime(0.035, t0 + 0.03);
+    g1.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+    o1.connect(g1); g1.connect(ctx.destination);
+    o1.start(t0); o1.stop(t0 + 0.45);
+    if (musicStep % 2 === 0) {
+      const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o2.type = "triangle"; o2.frequency.setValueAtTime(bass, t0);
+      g2.gain.setValueAtTime(0.0001, t0);
+      g2.gain.exponentialRampToValueAtTime(0.03, t0 + 0.03);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+      o2.connect(g2); g2.connect(ctx.destination);
+      o2.start(t0); o2.stop(t0 + 0.55);
+    }
+    musicStep++;
+  }, 300);
+}
+function stopMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
+
+/* ---------------- Tiện ích tiền / XP / cấp ---------------- */
+function xpToNext(level) { return level * 100; }
+function addCoins(n, silent) {
+  S.coins += n;
+  if (n > 0) S.stats.earned += n;
+  if (!silent) renderStats();
+}
+function addXp(n) {
+  S.xp += n;
+  while (S.xp >= xpToNext(S.level)) {
+    S.xp -= xpToNext(S.level);
+    S.level++;
+    const bonus = 20 * S.level;
+    S.coins += bonus;
+    sfx("levelup");
+    toast("🎉", t("levelUp"), t("levelUpMsg") + S.level + " (+" + bonus + " 🪙)", "gold");
+    log("⭐ " + t("levelUpMsg") + S.level);
+    updateQuestProgress("level", S.level);
+  }
+  renderStats();
+}
+function sellPrice(crop, golden) {
+  let price = crop.sell;
+  if (golden) price *= 5;
+  if (seasonOf(S.day).bonus === crop.id) price = Math.round(price * 1.3);
+  return price;
+}
+function seasonBonusCrop() { return seasonOf(S.day).bonus; }
+
+/* ---------------- Nhiệm vụ: tiến độ + xoay vòng ---------------- */
+function questProgressValue(def, st) {
+  switch (def.type) {
+    case "harvestCrop": return Math.min(st.stats.harvestedByCrop[def.crop] || 0, def.amount);
+    case "harvestTotal": return Math.min(st.stats.harvested, def.amount);
+    case "earn": return Math.min(st.stats.earned, def.amount);
+    case "plant": return Math.min(st.stats.planted, def.amount);
+    case "water": return Math.min(st.stats.watered, def.amount);
+    case "level": return Math.min(st.level, def.amount);
+    case "golden": return Math.min(st.stats.goldenHarvested, def.amount);
+    case "chest": return Math.min(st.stats.chestsOpened, def.amount);
+    case "pest": return Math.min(st.stats.pestsRemoved, def.amount);
+  }
+  return 0;
+}
+function pickNewQuest() {
+  const active = S.quests.map(q => q.id);
+  const pool = QUEST_DEFS.filter(d => active.indexOf(d.id) === -1 && S.questUsed.indexOf(d.id) === -1);
+  const source = pool.length > 0 ? pool : QUEST_DEFS.filter(d => active.indexOf(d.id) === -1);
+  if (source.length === 0) return null;
+  const def = source[Math.floor(Math.random() * source.length)];
+  S.questUsed.push(def.id);
+  if (S.questUsed.length > QUEST_DEFS.length) S.questUsed = S.questUsed.slice(-QUEST_DEFS.length);
+  return { id: def.id, type: def.type, crop: def.crop || null, amount: def.amount, reward: def.reward };
+}
+function ensureQuests() {
+  while (S.quests.length < 3) {
+    const q = pickNewQuest();
+    if (!q) break;
+    S.quests.push(q);
+  }
+}
+function questDefOf(q) {
+  for (let i = 0; i < QUEST_DEFS.length; i++) if (QUEST_DEFS[i].id === q.id) return QUEST_DEFS[i];
+  return null;
+}
+function updateQuestProgress(type, value) {
+  ensureQuests();
+  let changed = false;
+  for (let i = S.quests.length - 1; i >= 0; i--) {
+    const q = S.quests[i];
+    const def = questDefOf(q);
+    if (!def) continue;
+    const matches =
+      (def.type === type) ||
+      (type === "harvest" && def.type === "harvestCrop") ||
+      (type === "harvest" && def.type === "harvestTotal") ||
+      (type === "harvestCrop" && def.type === "harvestCrop" && def.crop === value);
+    if (!matches) continue;
+    const prog = questProgressValue(def, S);
+    if (prog >= def.amount) {
+      S.quests.splice(i, 1);
+      S.stats.questsDone++;
+      addCoins(def.reward.coins, true);
+      addXp(def.reward.xp);
+      sfx("quest");
+      toast("🎯", t("questDone"), questText(def) + " — " + t("questReward") + ": +" + def.reward.coins + " 🪙, +" + def.reward.xp + " XP", "gold");
+      log("🎯 " + t("questDone") + " +" + def.reward.coins + " 🪙");
+      const nq = pickNewQuest();
+      if (nq) S.quests.push(nq);
+      changed = true;
+    }
+  }
+  if (changed) { renderQuestStrip(); renderStats(); }
+  checkAchievements();
+}
+
+/* ---------------- Thành tựu ---------------- */
+function checkAchievements() {
+  for (let i = 0; i < ACHIEVEMENTS.length; i++) {
+    const a = ACHIEVEMENTS[i];
+    if (S.achievements.indexOf(a.id) !== -1) continue;
+    let ok = false;
+    try { ok = a.check(S); } catch (e) { ok = false; }
+    if (ok) {
+      S.achievements.push(a.id);
+      addCoins(a.reward.coins, true);
+      addXp(a.reward.xp);
+      sfx("levelup");
+      toast(a.emoji, t("achievement"), achName(a) + " — +" + a.reward.coins + " 🪙, +" + a.reward.xp + " XP", "gold");
+      log("🏆 " + achName(a));
+    }
+  }
+  renderStats();
+}
+
+/* ---------------- Thông báo + nhật ký + chữ bay ---------------- */
+function el(id) { return document.getElementById(id); }
+function toast(emoji, title, msg, kind) {
+  const box = el("toasts");
+  if (!box) return;
+  const d = document.createElement("div");
+  d.className = "toast" + (kind ? " " + kind : "");
+  const e = document.createElement("span"); e.className = "t-emoji"; e.textContent = emoji;
+  const tx = document.createElement("div");
+  const ti = document.createElement("div"); ti.className = "t-title"; ti.textContent = title;
+  const tm = document.createElement("div"); tm.className = "t-msg"; tm.textContent = msg;
+  tx.appendChild(ti); tx.appendChild(tm);
+  d.appendChild(e); d.appendChild(tx);
+  box.appendChild(d);
+  while (box.children.length > 3) box.removeChild(box.firstChild);
+  setTimeout(() => { d.classList.add("out"); setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 450); }, 4200);
+}
+function log(msg) {
+  const box = el("log");
+  if (!box) return;
+  const d = document.createElement("div");
+  d.textContent = msg;
+  box.insertBefore(d, box.firstChild);
+  while (box.children.length > 5) box.removeChild(box.lastChild);
+}
+function floater(x, y, text, cls) {
+  const layer = el("floaters");
+  if (!layer) return;
+  const d = document.createElement("div");
+  d.className = "floater" + (cls ? " " + cls : "");
+  d.textContent = text;
+  d.style.left = x + "px";
+  d.style.top = y + "px";
+  layer.appendChild(d);
+  setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 1150);
+}
+function plotCenter(i) {
+  const node = document.querySelector('.plot[data-idx="' + i + '"]');
+  const wrap = el("gardenWrap");
+  if (!node || !wrap) return { x: 60, y: 60 };
+  const r = node.getBoundingClientRect();
+  const w = wrap.getBoundingClientRect();
+  return { x: r.left - w.left + r.width / 2, y: r.top - w.top + r.height / 2 };
+}
+
+/* ---------------- Vẽ vườn ---------------- */
+function plotEmoji(p) {
+  if (!p.crop) return { main: "🟫", small: false };
+  const crop = cropById(p.crop);
+  if (p.wilted) return { main: "🥀", small: false };
+  if (p.growth < 33) return { main: "🌱", small: true };
+  if (p.growth < 66) return { main: "🌿", small: true };
+  return { main: crop.emoji, small: p.growth < 100 };
+}
+function plotTitle(p) {
+  if (!p.crop) return t("emptyPlotHint");
+  const crop = cropById(p.crop);
+  if (p.wilted) return t("wiltedHint");
+  if (p.pest) return t("pestHint");
+  if (p.weed) return t("weedHint");
+  if (p.growth >= 100) return cropName(crop) + " — " + t("readyHint");
+  if (p.water <= 0) return cropName(crop) + " — " + t("dryHint");
+  return cropName(crop) + " — " + t("growingHint") + " " + Math.floor(p.growth) + "%";
+}
+function buildGarden() {
+  const g = el("garden");
+  if (!g) return;
+  g.innerHTML = "";
+  for (let i = 0; i < PLOT_COUNT; i++) {
+    const b = document.createElement("button");
+    b.className = "plot";
+    b.type = "button";
+    b.setAttribute("data-idx", String(i));
+    b.setAttribute("aria-label", t("emptyPlotHint"));
+    g.appendChild(b);
+  }
+  updatePlots();
+}
+function updatePlots() {
+  const g = el("garden");
+  if (!g) return;
+  for (let i = 0; i < PLOT_COUNT; i++) {
+    const p = S.plots[i];
+    const node = g.children[i];
+    if (!node) continue;
+    const em = plotEmoji(p);
+    let cls = "plot";
+    if (p.crop && p.growth >= 100 && !p.wilted) cls += " ready";
+    if (p.crop && p.water <= 0 && p.growth < 100 && !p.wilted) cls += " dry";
+    if (p.wilted) cls += " wilted";
+    if (p.pest) cls += " has-pest";
+    if (p.weed) cls += " has-weed";
+    node.className = cls;
+    node.setAttribute("aria-label", plotTitle(p));
+    node.title = plotTitle(p);
+    let html = "";
+    if (!p.crop) {
+      html += '<span class="soil-emoji">🟫</span>';
+    } else {
+      html += '<span class="crop-emoji' + (em.small ? " small" : "") + '">' + em.main + "</span>";
+    }
+    if (p.pest) html += '<span class="badge">🐛</span>';
+    if (p.weed && !p.pest) html += '<span class="badge">🌾</span>';
+    if (p.golden && p.crop && !p.wilted) html += '<span class="gold-star">✨</span>';
+    if (p.fertilized && p.crop && !p.wilted) html += '<span class="fert-mark">🌱</span>';
+    if (p.crop && !p.wilted) {
+      html += '<span class="pct">' + Math.floor(p.growth) + "%</span>";
+      html += '<span class="mini-bars"><span class="bar growth"><i style="width:' + Math.max(0, Math.min(100, p.growth)) + '%"></i></span>' +
+        '<span class="bar water"><i style="width:' + Math.max(0, Math.min(100, p.water)) + '%"></i></span></span>';
+    }
+    node.innerHTML = html;
+  }
+}
+
+/* ---------------- Vẽ thẻ hạt + trạng thái ---------------- */
+function renderSeedBar() {
+  const bar = el("seedBar");
+  if (!bar) return;
+  bar.innerHTML = "";
+  const bonusId = seasonBonusCrop();
+  CROPS.forEach((crop, idx) => {
+    const locked = S.level < crop.level;
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "seed-card" + (selectedSeed === crop.id && currentTool === "seed" ? " selected" : "") + (locked ? " locked" : "");
+    card.setAttribute("data-crop", crop.id);
+    let inner = '<span class="s-key">' + (idx + 1) + "</span>";
+    if (locked) inner += '<span class="s-lock">🔒</span>';
+    inner += '<div class="s-emoji">' + crop.emoji + "</div>";
+    inner += '<div class="s-name">' + cropName(crop) + "</div>";
+    inner += '<div class="s-meta">🪙 ' + crop.cost + " • " + t("sell") + " " + crop.sell + "<br>⏱ " + crop.time + " " + t("growTime") + " • +" + crop.xp + " XP</div>";
+    if (locked) inner += '<div class="s-meta">' + t("unlockAt") + " " + crop.level + "</div>";
+    if (crop.id === bonusId) inner += '<div class="s-bonus">⭐ ' + t("seasonBonus") + "</div>";
+    card.innerHTML = inner;
+    card.addEventListener("click", () => {
+      if (locked) { sfx("error"); toast("🔒", t("lockedCrop") + crop.level, cropName(crop) + " — " + t("unlockAt") + " " + crop.level, "blue"); return; }
+      selectedSeed = crop.id;
+      currentTool = "seed";
+      sfx("click");
+      renderSeedBar();
+      renderTools();
+    });
+    bar.appendChild(card);
+  });
+}
+function renderStats() {
+  const coins = el("coins"); if (coins) coins.textContent = String(S.coins);
+  const lv = el("levelText"); if (lv) lv.textContent = t("level") + " " + S.level;
+  const xf = el("xpfill");
+  if (xf) xf.style.width = Math.min(100, Math.round((S.xp / xpToNext(S.level)) * 100)) + "%";
+  const day = el("dayText"); if (day) day.textContent = t("day") + " " + S.day;
+  const season = seasonOf(S.day);
+  const se = el("seasonEmoji"); if (se) se.textContent = season.emoji;
+  const st = el("seasonText"); if (st) st.textContent = seasonName(season);
+  const wmap = { sunny: ["☀️", "weatherSunny"], cloudy: ["☁️", "weatherCloudy"], rain: ["🌧️", "weatherRain"], snow: ["❄️", "weatherSnow"] };
+  const w = wmap[S.weather] || wmap.sunny;
+  const we = el("weatherEmoji"); if (we) we.textContent = w[0];
+  const wt = el("weatherText"); if (wt) wt.textContent = t(w[1]);
+  const fc = el("fertCount"); if (fc) fc.textContent = String(S.inventory.fertilizer);
+  const qb = el("questBadge"); if (qb) qb.textContent = S.quests.length + "/3";
+  const ab = el("achBadge"); if (ab) ab.textContent = String(S.achievements.length) + "/" + ACHIEVEMENTS.length;
+  document.body.className = season.css;
+}
+function renderQuestStrip() {
+  const strip = el("questStrip");
+  if (!strip) return;
+  strip.innerHTML = "";
+  ensureQuests();
+  S.quests.forEach(q => {
+    const def = questDefOf(q);
+    if (!def) return;
+    const prog = questProgressValue(def, S);
+    const chip = document.createElement("div");
+    chip.className = "quest-chip";
+    const icon = document.createElement("span");
+    icon.textContent = "🎯";
+    const txt = document.createElement("span");
+    txt.className = "q-text";
+    txt.textContent = questText(def);
+    const bar = document.createElement("span");
+    bar.className = "q-bar";
+    const fill = document.createElement("i");
+    fill.style.width = Math.round((prog / def.amount) * 100) + "%";
+    bar.appendChild(fill);
+    const pg = document.createElement("span");
+    pg.className = "q-prog";
+    pg.textContent = prog + "/" + def.amount;
+    chip.appendChild(icon);
+    chip.appendChild(txt);
+    chip.appendChild(bar);
+    chip.appendChild(pg);
+    chip.addEventListener("click", openQuests);
+    strip.appendChild(chip);
+  });
+}
+function renderTools() {
+  const map = { water: "toolWater", harvest: "toolHarvest", fertilizer: "toolFertilizer", shovel: "toolShovel" };
+  for (const key in map) {
+    const b = el(map[key]);
+    if (b) b.classList.toggle("selected", currentTool === key);
+  }
+  const fert = el("toolFertilizer");
+  if (fert) fert.disabled = S.inventory.fertilizer <= 0 && currentTool !== "fertilizer";
+}
+function renderAll() {
+  renderStats();
+  renderSeedBar();
+  renderTools();
+  renderQuestStrip();
+  updatePlots();
+  renderChest();
+}
+
+/* ---------------- Hiệu ứng thời tiết ---------------- */
+function updateWeatherFx() {
+  const fx = el("weatherFx");
+  if (!fx) return;
+  fx.innerHTML = "";
+  const season = seasonOf(S.day);
+  if (S.weather === "rain") {
+    for (let i = 0; i < 40; i++) {
+      const d = document.createElement("div");
+      d.className = "fx-drop";
+      d.style.left = (Math.random() * 100) + "vw";
+      d.style.animationDuration = (0.6 + Math.random() * 0.5) + "s";
+      d.style.animationDelay = (-Math.random() * 1.2) + "s";
+      fx.appendChild(d);
+    }
+  } else if (S.weather === "snow") {
+    for (let i = 0; i < 26; i++) {
+      const d = document.createElement("div");
+      d.className = "fx-snow";
+      d.style.left = (Math.random() * 100) + "vw";
+      d.style.animationDuration = (6 + Math.random() * 6) + "s";
+      d.style.animationDelay = (-Math.random() * 8) + "s";
+      fx.appendChild(d);
+    }
+  } else if (season.id === "autumn") {
+    for (let i = 0; i < 12; i++) {
+      const d = document.createElement("div");
+      d.className = "fx-leaf";
+      d.style.left = (Math.random() * 100) + "vw";
+      d.style.animationDuration = (7 + Math.random() * 6) + "s";
+      d.style.animationDelay = (-Math.random() * 9) + "s";
+      fx.appendChild(d);
+    }
+  } else if (S.weather === "cloudy") {
+    const c = document.createElement("div");
+    c.className = "cloud-band";
+    fx.appendChild(c);
+  }
+}
+function renderChest() {
+  const slot = el("chestSlot");
+  if (!slot) return;
+  slot.innerHTML = "";
+  if (S.chest) {
+    const b = document.createElement("button");
+    b.id = "chestBtn";
+    b.type = "button";
+    b.textContent = "🎁";
+    b.title = t("chestTitle");
+    b.setAttribute("aria-label", t("chestTitle"));
+    b.addEventListener("click", openChest);
+    slot.appendChild(b);
+  }
+}
+
+/* ---------------- Cửa sổ bật (modal) ---------------- */
+function openModal(html) {
+  const overlay = el("modalOverlay");
+  const box = el("modalBox");
+  if (!overlay || !box) return;
+  box.innerHTML = html;
+  overlay.classList.remove("hidden");
+}
+function closeModal() {
+  const overlay = el("modalOverlay");
+  if (overlay) overlay.classList.add("hidden");
+}
+function modalHead(title, sub) {
+  return '<button class="modal-close" id="modalClose" aria-label="Close">✕</button><h2>' + title + "</h2>" +
+    (sub ? '<div class="modal-sub">' + sub + "</div>" : "");
+}
+function bindModalClose() {
+  const c = el("modalClose");
+  if (c) c.addEventListener("click", () => { sfx("click"); closeModal(); });
+}
+
+function openShop() {
+  sfx("click");
+  let html = modalHead("🛒 " + t("shopTitle"), t("shopSub") + "<b>" + S.coins + " 🪙</b>");
+  SHOP_ITEMS.forEach(item => {
+    const owned = !item.repeatable && ((item.id === "sprinkler" && S.inventory.sprinkler) || (item.id === "scarecrow" && S.inventory.scarecrow));
+    let count = "";
+    if (item.id === "fertilizer") count = " (" + t("perPack") + ": " + S.inventory.fertilizer + ")";
+    if (item.id === "golden") count = " (" + S.inventory.goldenBoost + " " + t("each") + " " + t("golden").replace("!", "") + ")";
+    const disabled = owned || S.coins < item.price;
+    html += '<div class="shop-row"><span class="item-emoji">' + item.emoji + '</span><div class="item-info">' +
+      '<div class="item-name">' + t(item.nameKey) + count + '</div><div class="item-desc">' + t(item.descKey) + "</div></div>" +
+      '<button class="buy-btn' + (owned ? " owned" : "") + '" data-buy="' + item.id + '"' + (disabled ? " disabled" : "") + ">" +
+      (owned ? t("owned") : t("buy") + " " + item.price + " 🪙") + "</button></div>";
+  });
+  html += '<div class="modal-actions"><button class="modal-btn secondary" id="shopClose">' + t("close") + "</button></div>";
+  openModal(html);
+  bindModalClose();
+  const sc = el("shopClose");
+  if (sc) sc.addEventListener("click", closeModal);
+  const btns = document.querySelectorAll("[data-buy]");
+  btns.forEach(b => b.addEventListener("click", () => buyItem(b.getAttribute("data-buy"))));
+}
+function buyItem(id) {
+  const item = SHOP_ITEMS.filter(x => x.id === id)[0];
+  if (!item) return;
+  if (!item.repeatable && ((id === "sprinkler" && S.inventory.sprinkler) || (id === "scarecrow" && S.inventory.scarecrow))) return;
+  if (S.coins < item.price) { sfx("error"); toast("🪙", t("notEnough"), t("needCoins"), "blue"); return; }
+  S.coins -= item.price;
+  if (id === "fertilizer") S.inventory.fertilizer++;
+  if (id === "sprinkler") S.inventory.sprinkler = true;
+  if (id === "scarecrow") S.inventory.scarecrow = true;
+  if (id === "golden") S.inventory.goldenBoost += 3;
+  sfx("coin");
+  log("🛒 " + t(item.nameKey) + " -" + item.price + " 🪙");
+  save();
+  openShop();
+  renderAll();
+}
+
+function openQuests() {
+  sfx("click");
+  ensureQuests();
+  let html = modalHead("🎯 " + t("questsTitle"), t("questsSub"));
+  S.quests.forEach(q => {
+    const def = questDefOf(q);
+    if (!def) return;
+    const prog = questProgressValue(def, S);
+    const pct = Math.round((prog / def.amount) * 100);
+    html += '<div class="quest-row"><span class="item-emoji">🎯</span><div class="item-info">' +
+      '<div class="item-name">' + questText(def) + "</div>" +
+      '<div class="item-desc">' + t("questReward") + ": +" + def.reward.coins + " 🪙, +" + def.reward.xp + " XP</div>" +
+      '<div class="progress-line"><i style="width:' + pct + '%"></i></div></div>' +
+      '<span style="font-weight:800;color:var(--green-dark)">' + prog + "/" + def.amount + "</span></div>";
+  });
+  html += '<div class="modal-sub">' + fmt(t("statsLine"), { a: S.stats.harvested, b: S.stats.earned, c: S.stats.planted }) + "</div>";
+  html += '<div class="modal-actions"><button class="modal-btn secondary" id="questClose">' + t("close") + "</button></div>";
+  openModal(html);
+  bindModalClose();
+  const qc = el("questClose");
+  if (qc) qc.addEventListener("click", closeModal);
+}
+
+function openAchievements() {
+  sfx("click");
+  let html = modalHead("🏆 " + t("achTitle"), t("achSub"));
+  ACHIEVEMENTS.forEach(a => {
+    const got = S.achievements.indexOf(a.id) !== -1;
+    html += '<div class="ach-row ' + (got ? "unlocked" : "locked") + '"><span class="item-emoji">' + (got ? a.emoji : "🔒") + '</span><div class="item-info">' +
+      '<div class="item-name">' + achName(a) + "</div>" +
+      '<div class="item-desc">' + achDesc(a) + "</div></div>" +
+      '<span class="ach-reward">+' + a.reward.coins + " 🪙<br>+" + a.reward.xp + " XP</span></div>";
+  });
+  html += '<div class="modal-actions"><button class="modal-btn secondary" id="achClose">' + t("close") + "</button></div>";
+  openModal(html);
+  bindModalClose();
+  const ac2 = el("achClose");
+  if (ac2) ac2.addEventListener("click", closeModal);
+}
+
+function openHelp() {
+  sfx("click");
+  const html = modalHead("❓ " + t("helpTitle"), "") +
+    '<ol class="help-list">' +
+    "<li>🌱 " + t("howTo") + "</li>" +
+    "<li>💧 " + t("needWater") + "</li>" +
+    "<li>🐛 " + t("pestHint") + " 🌾 " + t("weedHint") + "</li>" +
+    "<li>🧺 " + t("readyHint") + "</li>" +
+    "<li>🎯 " + t("questsSub") + "</li>" +
+    "<li>✨ " + t("goldenMsg") + "</li>" +
+    "<li>🌸 " + t("seasonBonus") + "</li>" +
+    "<li>⌨️ 1–6: " + t("seed") + " • Space: " + t("toolWater") + " • H: " + t("toolHarvest") + " • P: " + t("pauseTitle") + "</li>" +
+    "</ol>" +
+    '<div class="modal-actions"><button class="modal-btn" id="helpClose">' + t("close") + "</button></div>";
+  openModal(html);
+  bindModalClose();
+  const hc = el("helpClose");
+  if (hc) hc.addEventListener("click", closeModal);
+}
+
+function openPause() {
+  paused = true;
+  const html = modalHead("⏸ " + t("pauseTitle"), "") +
+    '<div class="modal-sub">' + fmt(t("statsLine"), { a: S.stats.harvested, b: S.stats.earned, c: S.stats.planted }) + "</div>" +
+    '<button class="modal-btn big" id="pauseResume">' + t("resume") + "</button>";
+  openModal(html);
+  bindModalClose();
+  const pr = el("pauseResume");
+  if (pr) pr.addEventListener("click", () => { paused = false; sfx("click"); closeModal(); });
+}
+function showIntro() {
+  const html = modalHead("🌱 " + t("welcomeTitle"), "") +
+    '<div class="modal-sub" style="font-size:15px;line-height:1.6;color:var(--ink)">' + t("welcomeMsg") + "</div>" +
+    '<ol class="help-list"><li>🌱 ' + t("plantFirst") + "</li><li>💧 " + t("needWater") + "</li><li>🧺 " + t("readyHint") + "</li><li>🛒 " + t("shopTitle") + " • 🎯 " + t("questsTitle") + " • 🏆 " + t("achievements") + "</li></ol>" +
+    '<button class="modal-btn big" id="introStart">' + t("startBtn") + "</button>";
+  openModal(html);
+  const st = el("introStart");
+  if (st) st.addEventListener("click", () => { S.seenIntro = true; save(); sfx("click"); closeModal(); startMusic(); });
+  const mc = el("modalClose");
+  if (mc) mc.addEventListener("click", () => { S.seenIntro = true; save(); closeModal(); startMusic(); });
+}
+
+/* ---------------- Hành động trên ô đất ---------------- */
+function onPlotClick(i) {
+  const p = S.plots[i];
+  if (!p || paused) return;
+  ac(); // mở khóa âm thanh sau lần chạm đầu tiên
+  // Diệt sâu / nhổ cỏ luôn ưu tiên, bấm trực tiếp vào biểu tượng là xong
+  if (p.pest) {
+    p.pest = false; p.pestTime = 0;
+    S.stats.pestsRemoved++;
+    sfx("pest");
+    log("🐛 " + t("pestRemoved"));
+    updateQuestProgress("pest", S.stats.pestsRemoved);
+    updatePlots(); save();
+    return;
+  }
+  if (p.weed) {
+    p.weed = false; p.weedTime = 0;
+    S.stats.weedsRemoved++;
+    sfx("pest");
+    log("🌾 " + t("weedRemoved"));
+    updatePlots(); save();
+    return;
+  }
+  if (currentTool === "shovel") { shovelAt(i); return; }
+  if (currentTool === "water") { waterAt(i); return; }
+  if (currentTool === "harvest") { harvestAt(i); return; }
+  if (currentTool === "fertilizer") { applyFertilizer(i); return; }
+  // Công cụ mặc định: hạt giống — bấm cây chín để thu hoạch cho tiện
+  if (p.crop && p.growth >= 100 && !p.wilted) { harvestAt(i); return; }
+  if (p.crop && p.water <= 0 && !p.wilted) { waterAt(i); return; }
+  if (!p.crop) { plantAt(i); return; }
+  if (p.wilted) { shovelAt(i); return; }
+  updatePlots();
+}
+function plantAt(i) {
+  const p = S.plots[i];
+  if (p.crop) return;
+  const crop = cropById(selectedSeed);
+  if (S.level < crop.level) { sfx("error"); toast("🔒", t("lockedCrop") + crop.level, cropName(crop), "blue"); return; }
+  if (S.coins < crop.cost) { sfx("error"); toast("🪙", t("needCoins"), cropName(crop) + " — " + crop.cost + " 🪙", "blue"); return; }
+  S.coins -= crop.cost;
+  let golden = false;
+  if (S.inventory.goldenBoost > 0) { golden = true; S.inventory.goldenBoost--; }
+  else if (Math.random() < GOLDEN_CHANCE) golden = true;
+  p.crop = crop.id;
+  p.growth = 0;
+  p.water = 60;
+  p.pest = false; p.weed = false; p.pestTime = 0; p.weedTime = 0;
+  p.wilted = false;
+  p.golden = golden;
+  p.fertilized = false;
+  S.stats.planted++;
+  S.stats.plantedTypes[crop.id] = true;
+  sfx("plant");
+  if (golden) { sfx("golden"); toast("✨", t("golden"), t("goldenMsg"), "gold"); }
+  log("🌱 " + t("planted") + cropName(crop) + (golden ? " ✨" : "") + " -" + crop.cost + " 🪙");
+  updateQuestProgress("plant", S.stats.planted);
+  checkAchievements();
+  renderAll(); save();
+}
+function waterAt(i) {
+  const p = S.plots[i];
+  if (!p.crop) { sfx("error"); log(t("plotEmpty")); return; }
+  if (p.wilted) { sfx("error"); return; }
+  if (p.water >= 100) { sfx("click"); return; }
+  p.water = 100;
+  S.stats.watered++;
+  sfx("water");
+  log("💧 " + t("watered"));
+  updateQuestProgress("water", S.stats.watered);
+  updatePlots(); save();
+}
+function harvestAt(i, silent) {
+  const p = S.plots[i];
+  if (!p.crop || p.wilted || p.growth < 100) {
+    if (!silent) { sfx("error"); toast("🧺", t("notReady"), "", "blue"); }
+    return 0;
+  }
+  const crop = cropById(p.crop);
+  const base = sellPrice(crop, p.golden);
+  const now = Date.now();
+  S.combo = (now - S.lastHarvestAt < COMBO_WINDOW) ? S.combo + 1 : 1;
+  S.lastHarvestAt = now;
+  const comboBonus = 2 * S.combo;
+  const total = base + comboBonus;
+  const wasGolden = p.golden;
+  S.coins += total;
+  S.stats.earned += total;
+  S.stats.harvested++;
+  S.stats.harvestedByCrop[crop.id] = (S.stats.harvestedByCrop[crop.id] || 0) + 1;
+  if (wasGolden) S.stats.goldenHarvested++;
+  const center = plotCenter(i);
+  floater(center.x, center.y, "+" + total + " 🪙" + (S.combo > 1 ? "  " + t("combo") + " ×" + S.combo : ""), wasGolden ? "" : "green");
+  sfx("harvest");
+  if (wasGolden) sfx("golden");
+  log("🧺 " + t("harvested") + cropName(crop) + " +" + total + " 🪙");
+  S.plots[i] = freshPlot();
+  addXp(crop.xp);
+  updateQuestProgress("harvestCrop", crop.id);
+  updateQuestProgress("harvest", S.stats.harvested);
+  updateQuestProgress("golden", S.stats.goldenHarvested);
+  updateQuestProgress("earn", S.stats.earned);
+  checkAchievements();
+  renderAll(); save();
+  return total;
+}
+function shovelAt(i) {
+  const p = S.plots[i];
+  if (!p.crop && !p.weed) { sfx("error"); return; }
+  S.plots[i] = freshPlot();
+  sfx("pest");
+  log("🪏 " + t("wiltedCleared"));
+  updatePlots(); save();
+}
+function applyFertilizer(i) {
+  const p = S.plots[i];
+  if (S.inventory.fertilizer <= 0) { sfx("error"); toast("🌱", t("noFertilizer"), "", "blue"); return; }
+  if (!p.crop || p.wilted || p.fertilized) { sfx("error"); return; }
+  S.inventory.fertilizer--;
+  p.fertilized = true;
+  sfx("plant");
+  log("🌱 " + t("fertilized"));
+  updatePlots(); renderTools(); save();
+}
+function waterDriest() {
+  let best = -1, bestWater = 101;
+  for (let i = 0; i < PLOT_COUNT; i++) {
+    const p = S.plots[i];
+    if (p.crop && !p.wilted && p.water < bestWater) { bestWater = p.water; best = i; }
+  }
+  if (best === -1) { sfx("error"); log(t("noDryPlant")); return; }
+  S.plots[best].water = 100;
+  S.stats.watered++;
+  sfx("water");
+  log("💧 " + t("driestWatered"));
+  updateQuestProgress("water", S.stats.watered);
+  updatePlots(); save();
+}
+function harvestAll() {
+  let n = 0, sum = 0;
+  for (let i = 0; i < PLOT_COUNT; i++) {
+    const p = S.plots[i];
+    if (p.crop && !p.wilted && p.growth >= 100) { sum += harvestAt(i, true); n++; }
+  }
+  if (n === 0) { sfx("error"); toast("🧺", t("nothingToHarvest"), "", "blue"); return; }
+  sfx("coin");
+  log("🧺 " + t("harvested") + n + " • +" + sum + " 🪙");
+  renderAll();
+}
+function openChest() {
+  if (!S.chest) return;
+  S.chest = null;
+  S.stats.chestsOpened++;
+  const roll = Math.random();
+  let msg = "";
+  if (roll < 0.55) {
+    const coins = 20 + Math.floor(Math.random() * 61);
+    S.coins += coins; S.stats.earned += coins;
+    msg = "+" + coins + " 🪙";
+  } else if (roll < 0.8) {
+    S.inventory.fertilizer++;
+    msg = "+1 🌱 " + t("shopFertilizer");
+  } else if (roll < 0.95) {
+    addXp(30);
+    msg = "+30 XP";
+  } else {
+    S.inventory.goldenBoost += 2;
+    msg = "+2 ✨ " + t("golden").replace("!", "");
+  }
+  sfx("chest");
+  toast("🎁", t("chestTitle"), t("chestOpened") + msg, "gold");
+  log("🎁 " + t("chestOpened") + msg);
+  updateQuestProgress("chest", S.stats.chestsOpened);
+  checkAchievements();
+  renderChest(); renderAll(); save();
+}
+
+/* ---------------- Vòng lặp game ---------------- */
+function tick(dt) {
+  if (paused) return;
+  const raining = S.weather === "rain" || S.weather === "snow";
+  for (let i = 0; i < PLOT_COUNT; i++) {
+    const p = S.plots[i];
+    // Vòi sen tự tưới, mưa/tuyết cũng tưới miễn phí
+    if (S.inventory.sprinkler && p.crop && !p.wilted) p.water = Math.min(100, p.water + dt * 6);
+    if (raining && p.crop) p.water = 100;
+    if (p.crop && !p.wilted) {
+      // Nước cạn dần; cây chỉ lớn khi còn nước và không bị sâu
+      p.water = Math.max(0, p.water - dt * WATER_DRAIN);
+      if (p.water > 0 && !p.pest) {
+        const speed = p.fertilized ? 2 : 1;
+        const crop = cropById(p.crop);
+        p.growth = Math.min(100, p.growth + (dt / crop.time) * 100 * speed);
+      }
+      // Sâu bọ xuất hiện (bù nhìn giảm 60%)
+      if (!p.pest && Math.random() < (dt / PEST_RATE) * (S.inventory.scarecrow ? 0.4 : 1)) {
+        p.pest = true; p.pestTime = 0;
+      }
+      // Cỏ dại xuất hiện trên ô đã trồng
+      if (!p.weed && Math.random() < dt / WEED_RATE) { p.weed = true; p.weedTime = 0; }
+      // Sâu/cỏ để lâu thì cây héo
+      if (p.pest) { p.pestTime += dt; if (p.pestTime > WILT_AFTER) { p.wilted = true; p.pest = false; } }
+      if (p.weed) { p.weedTime += dt; if (p.weedTime > WILT_AFTER) { p.wilted = true; p.weed = false; } }
+    } else if (!p.crop) {
+      // Cỏ dại cũng mọc trên ô trống
+      if (!p.weed && Math.random() < dt / WEED_RATE / 2) { p.weed = true; p.weedTime = 0; }
+    }
+  }
+  // Rương bí ẩn xuất hiện ngẫu nhiên
+  if (!S.chest) {
+    S.chestTimer -= dt;
+    if (S.chestTimer <= 0) {
+      S.chest = { t: 30 };
+      S.chestTimer = 55 + Math.random() * 55;
+      renderChest();
+      sfx("chest");
+      log("🎁 " + t("chestTitle"));
+    }
+  } else {
+    S.chest.t -= dt;
+    if (S.chest.t <= 0) { S.chest = null; renderChest(); }
+  }
+  // Đồng hồ ngày / mùa
+  S.dayTime += dt;
+  if (S.dayTime >= DAY_LEN) {
+    S.dayTime -= DAY_LEN;
+    S.day++;
+    newDay();
+  }
+  // Tự lưu mỗi 5 giây
+  saveTimer += dt;
+  if (saveTimer >= 5) { saveTimer = 0; save(); }
+  updatePlots();
+}
+function newDay() {
+  const prevSeason = seasonOf(S.day - 1);
+  const season = seasonOf(S.day);
+  if (S.stats.seasonsSeen.indexOf(season.id) === -1) S.stats.seasonsSeen.push(season.id);
+  log("📅 " + t("newDay") + S.day + " — " + season.emoji + " " + seasonName(season));
+  if (season.id !== prevSeason.id) {
+    sfx("season");
+    toast(season.emoji, t("seasonChange") + seasonName(season), t("seasonBonus"), "gold");
+    updateWeatherFx();
+  }
+  rollWeather();
+  renderStats();
+  checkAchievements();
+  save();
+}
+function rollWeather() {
+  const season = seasonOf(S.day);
+  const r = Math.random();
+  const wasWet = S.weather === "rain" || S.weather === "snow";
+  if (r < season.rainChance) {
+    S.weather = season.id === "winter" ? "snow" : "rain";
+    if (!wasWet) {
+      if (S.weather === "rain") { toast("🌧️", t("weatherRain"), t("rainStart"), "blue"); log("🌧️ " + t("rainStart")); }
+      else { toast("❄️", t("weatherSnow"), t("snowStart"), "blue"); log("❄️ " + t("snowStart")); }
+    }
+  } else if (r < season.rainChance + 0.25) {
+    S.weather = "cloudy";
+    if (wasWet) log("☁️ " + t("rainEnd"));
+  } else {
+    S.weather = "sunny";
+    if (wasWet) log("☀️ " + t("rainEnd"));
+  }
+  updateWeatherFx();
+}
+function spawnInitialWeather() {
+  const season = seasonOf(S.day);
+  S.weather = Math.random() < season.rainChance ? (season.id === "winter" ? "snow" : "rain") : (Math.random() < 0.3 ? "cloudy" : "sunny");
+  updateWeatherFx();
+}
+
+/* ---------------- Khởi tạo + gắn sự kiện ---------------- */
+function bindEvents() {
+  const garden = el("garden");
+  if (garden) garden.addEventListener("click", (e) => {
+    const node = e.target.closest(".plot");
+    if (!node) return;
+    const idx = parseInt(node.getAttribute("data-idx"), 10);
+    if (!isNaN(idx)) onPlotClick(idx);
+  });
+  const tw = el("toolWater"); if (tw) tw.addEventListener("click", () => { currentTool = "water"; sfx("click"); renderSeedBar(); renderTools(); });
+  const th = el("toolHarvest"); if (th) th.addEventListener("click", () => { currentTool = "harvest"; sfx("click"); renderSeedBar(); renderTools(); });
+  const tf = el("toolFertilizer"); if (tf) tf.addEventListener("click", () => { currentTool = "fertilizer"; sfx("click"); renderSeedBar(); renderTools(); });
+  const ts = el("toolShovel"); if (ts) ts.addEventListener("click", () => { currentTool = "shovel"; sfx("click"); renderSeedBar(); renderTools(); });
+  const bs = el("btnShop"); if (bs) bs.addEventListener("click", openShop);
+  const bq = el("btnQuests"); if (bq) bq.addEventListener("click", openQuests);
+  const ba = el("btnAchievements"); if (ba) ba.addEventListener("click", openAchievements);
+  const bh = el("btnHelp"); if (bh) bh.addEventListener("click", openHelp);
+  const bp = el("btnPause"); if (bp) bp.addEventListener("click", () => { if (paused) { paused = false; closeModal(); } else openPause(); });
+  const br = el("btnReset");
+  if (br) br.addEventListener("click", () => {
+    if (window.confirm && !window.confirm(t("resetConfirm"))) return;
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    S = freshState();
+    selectedSeed = "carrot"; currentTool = "seed"; paused = false;
+    spawnInitialWeather();
+    renderAll();
+    toast("↺", t("resetDone"), "", "blue");
+    log("↺ " + t("resetDone"));
+  });
+  const bSound = el("btnSound");
+  if (bSound) bSound.addEventListener("click", () => {
+    S.soundOn = !S.soundOn;
+    bSound.textContent = S.soundOn ? "🔊" : "🔇";
+    bSound.classList.toggle("off", !S.soundOn);
+    if (S.soundOn) sfx("click");
+    save();
+  });
+  const bMusic = el("btnMusic");
+  if (bMusic) bMusic.addEventListener("click", () => {
+    S.musicOn = !S.musicOn;
+    bMusic.textContent = S.musicOn ? "🎵" : "🔇";
+    bMusic.classList.toggle("off", !S.musicOn);
+    if (S.musicOn) startMusic(); else stopMusic();
+    save();
+  });
+  const bLang = el("btnLang");
+  if (bLang) bLang.addEventListener("click", () => {
+    lang = lang === "vi" ? "en" : "vi";
+    bLang.textContent = lang === "vi" ? "EN" : "VI";
+    applyLang();
+    save();
+  });
+  const overlay = el("modalOverlay");
+  if (overlay) overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key >= "1" && e.key <= "6") {
+      const crop = CROPS[parseInt(e.key, 10) - 1];
+      if (crop && S.level >= crop.level) { selectedSeed = crop.id; currentTool = "seed"; sfx("click"); renderSeedBar(); renderTools(); }
+    } else if (e.code === "Space") {
+      e.preventDefault();
+      waterDriest();
+    } else if (e.key === "h" || e.key === "H") {
+      harvestAll();
+    } else if (e.key === "p" || e.key === "P") {
+      if (paused) { paused = false; closeModal(); } else openPause();
+    } else if (e.key === "Escape") {
+      closeModal();
+      if (paused) paused = false;
+    }
+  });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+  if (window.addEventListener) window.addEventListener("beforeunload", save);
+}
+function applyLang() {
+  document.documentElement.lang = lang;
+  const nodes = document.querySelectorAll("[data-i18n]");
+  nodes.forEach(n => { const k = n.getAttribute("data-i18n"); n.textContent = t(k); });
+  const bl = el("btnLang"); if (bl) bl.textContent = lang === "vi" ? "EN" : "VI";
+  renderAll();
+}
+function init() {
+  const saved = load();
+  if (saved) {
+    S = saved;
+    lang = saved.lang || "vi";
+    if (!S.quests || S.quests.length === 0) ensureQuests();
+  } else {
+    S = freshState();
+    ensureQuests();
+    spawnInitialWeather();
+  }
+  const bSound = el("btnSound");
+  if (bSound) { bSound.textContent = S.soundOn ? "🔊" : "🔇"; bSound.classList.toggle("off", !S.soundOn); }
+  const bMusic = el("btnMusic");
+  if (bMusic) { bMusic.textContent = S.musicOn ? "🎵" : "🔇"; bMusic.classList.toggle("off", !S.musicOn); }
+  buildGarden();
+  bindEvents();
+  applyLang();
+  updateWeatherFx();
+  renderChest();
+  if (!S.seenIntro) showIntro();
+  else startMusic();
+  lastTick = Date.now();
+  setInterval(() => {
+    const now = Date.now();
+    let dt = (now - lastTick) / 1000;
+    lastTick = now;
+    if (dt > 2) dt = 2; // tab ẩn lâu: không tua quá nhanh
+    tick(dt);
+  }, 500);
+  log("🌱 " + t("welcomeTitle"));
+}
+init();
+
+/* Cửa sổ cho kiểm thử tự động (không ảnh hưởng gameplay) */
+if (typeof window !== "undefined") {
+  window.__garden = {
+    state: () => S, freshState, cropById, seasonOf, sellPrice, xpToNext, addXp,
+    setSeed: (id) => { selectedSeed = id; },
+    setTool: (tt) => { currentTool = tt; },
+    plantAt, waterAt, harvestAt, shovelAt, applyFertilizer, waterDriest, harvestAll,
+    openChest, buyItem, tick, newDay, rollWeather, ensureQuests, updateQuestProgress,
+    checkAchievements, save, load, CROPS, SEASONS, QUEST_DEFS, ACHIEVEMENTS
+  };
+}
+</script>
+<script>
+"use strict";
+/* ==========================================================================
+   ?shot= staging — only for taking the entry's screenshots. It runs only when
+   the page is opened with ?shot=<name>&seed=<n>; normal play is untouched.
+   The hook seeds Math.random (mulberry32), stages a real game state through
+   the game's own API (window.__garden), freezes CSS animations and the live
+   tick loop, then sets window.__shot.done so a screenshot can be taken.
+   ========================================================================== */
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var shot = params.get("shot");
+  if (!shot) return;
+  var seed = parseInt(params.get("seed") || "1", 10) || 1;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  Math.random = mulberry32(seed);
+
+  // Freeze every CSS animation/transition while staging: re-captures are pixel-identical.
+  var freezeCss = document.createElement("style");
+  freezeCss.textContent = "*{animation:none!important;transition:none!important}";
+  document.head.appendChild(freezeCss);
+
+  var G = window.__garden;
+
+  S.soundOn = false;
+  S.musicOn = false;
+  S.coins = 9999;
+  S.level = 5;
+  S.xp = 0;
+  S.inventory.fertilizer = 5;
+  S.chest = null;
+  S.chestTimer = 9999;
+  S.dayTime = 0;
+
+  // Quests were first picked with an unseeded RNG at init(), and a quest that
+  // completes mid-staging picks a replacement — so unless the quest set is
+  // re-picked from the seeded RNG before staging, the quest strip, the log
+  // and the coin total all drift between captures. Reset and re-pick now.
+  S.quests = [];
+  S.questUsed = [];
+  ensureQuests();
+
+  function clearPests() {
+    for (var i = 0; i < S.plots.length; i++) {
+      var p = S.plots[i];
+      p.pest = false; p.weed = false; p.pestTime = 0; p.weedTime = 0; p.wilted = false;
+    }
+  }
+  function waterAll() {
+    for (var i = 0; i < S.plots.length; i++) {
+      var p = S.plots[i];
+      if (p.crop && !p.wilted) p.water = 100;
+    }
+  }
+  function step(seconds) {
+    for (var s = 0; s < seconds; s++) { G.tick(1); clearPests(); }
+    waterAll();
+  }
+  function plantRow(seedId, from, to) {
+    G.setSeed(seedId);
+    for (var i = from; i <= to; i++) G.plantAt(i);
+  }
+  function setWeather(w) { S.weather = w; updateWeatherFx(); }
+  function setDay(d) { S.day = d; S.dayTime = 0; }
+
+  function finish(summary) {
+    var toasts = document.getElementById("toasts");
+    if (toasts) toasts.innerHTML = "";
+    var floaters = document.getElementById("floaters");
+    if (floaters && !summary.keepFloaters) floaters.innerHTML = "";
+    waterAll();
+    renderAll();
+    paused = true;
+    window.__shot = { done: true, shot: shot, state: summary.state || "" };
+  }
+
+  // The intro modal is already open from init(). Every shot except "start" closes it.
+  if (shot !== "start") { S.seenIntro = true; closeModal(); }
+
+  if (shot === "garden") {
+    // Spring day 1: three waves planted at different times, so the beds show
+    // sprouts, mid growth and ready crops side by side; the water tool is "in hand".
+    setDay(1);
+    setWeather("sunny");
+    plantRow("carrot", 0, 3);
+    plantRow("tomato", 4, 7);
+    step(20);
+    plantRow("strawberry", 8, 11);
+    plantRow("sunflower", 12, 15);
+    step(15);
+    plantRow("pumpkin", 16, 19);
+    plantRow("lavender", 20, 23);
+    step(10);
+    currentTool = "water";
+    selectedSeed = "carrot";
+    finish({ state: "garden day 1 spring, mixed growth" });
+  } else if (shot === "harvest") {
+    // A harvest moment: fast crops grown to ready, one forced golden crop, the
+    // mystery chest out, the harvest tool selected, and three plots just harvested.
+    setDay(1);
+    setWeather("sunny");
+    plantRow("carrot", 0, 5);
+    plantRow("tomato", 6, 11);
+    plantRow("strawberry", 12, 17);
+    plantRow("sunflower", 18, 23);
+    step(35);
+    S.plots[2].golden = true;
+    S.chest = { t: 30 };
+    currentTool = "harvest";
+    selectedSeed = "carrot";
+    G.harvestAt(0, true);
+    G.harvestAt(1, true);
+    G.harvestAt(6, true);
+    finish({ state: "harvest, ready crops + golden + chest", keepFloaters: true });
+  } else if (shot === "season") {
+    // Winter (day 10): the winter palette, snow weather, lavender as the season
+    // bonus crop, beds at mature stages.
+    setDay(10);
+    setWeather("snow");
+    plantRow("lavender", 0, 5);
+    plantRow("pumpkin", 6, 11);
+    plantRow("sunflower", 12, 17);
+    plantRow("tomato", 18, 23);
+    step(40);
+    currentTool = "seed";
+    selectedSeed = "lavender";
+    finish({ state: "winter day 10, mature beds" });
+  } else if (shot === "start") {
+    // Title screen: the intro modal stays open over a lightly planted spring garden.
+    setDay(1);
+    setWeather("sunny");
+    plantRow("carrot", 0, 5);
+    step(8);
+    finish({ state: "title" });
+  } else {
+    finish({ state: "unknown shot" });
+  }
+})();
+</script>
+</body>
+</html>
